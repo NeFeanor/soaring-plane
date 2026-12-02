@@ -1,0 +1,21 @@
+# Build outputs and archives (APK and Windows builds are made locally; see README)
+/Builds/
+/Submission/
+/backup/
+
+# Unity generated folders (the project has its own .gitignore as well)
+SoaringPlaneUnity/[Ll]ibrary/
+SoaringPlaneUnity/[Tt]emp/
+SoaringPlaneUnity/[Oo]bj/
+SoaringPlaneUnity/[Bb]uild*/
+SoaringPlaneUnity/[Ll]ogs/
+SoaringPlaneUnity/[Uu]ser[Ss]ettings/
+SoaringPlaneUnity/.utmp/
+*.csproj
+*.sln
+
+# Local tool settings
+.claude/settings.local.json
+
+# Office lock files
+~$*
