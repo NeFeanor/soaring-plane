@@ -199,8 +199,8 @@
   .map-hint { color: var(--paper); font-size: 15px; letter-spacing: 2px; margin: 10px 0 6px; text-shadow: 1px 1px 0 #000; flex: none; }
   .cont-btns { display: flex; gap: 10px; flex: none; margin-top: 8px; }
   .cont-btns .soon { right: 4px; }
-  .cont-btns .btn { width: 146px; font-size: 21px; letter-spacing: 1px; padding: 9px 0 7px; }
-  #afPanel, #euPanel { padding-top: 4px; }
+  .cont-btns .btn { width: 108px; font-size: 18px; letter-spacing: 0; padding: 9px 0 7px; }
+  #afPanel, #euPanel, #asPanel, #ocPanel { padding-top: 4px; }
   .card canvas.preview.tall { height: 190px; }
   #over .chart { position: absolute; left: 0; top: 0; width: 480px; height: 960px; }
   #over .panel { position: relative; z-index: 1; }
@@ -268,7 +268,8 @@
     <div class="cont-btns">
       <button class="btn big" id="contEu" data-i18n="europe" data-ic="plane">Europe</button>
       <button class="btn big" id="contAf" data-i18n="africaC" data-ic="plane">Africa</button>
-      <button class="btn" id="contAs"><span data-i18n="asia">Asia</span><span class="soon" data-i18n="soon">Coming soon</span></button>
+      <button class="btn big" id="contAs" data-i18n="asia" data-ic="plane">Asia</button>
+      <button class="btn big" id="contOc" data-i18n="oceania" data-ic="plane">Oceania</button>
     </div>
   </div>
 
@@ -290,6 +291,26 @@
     </div>
     <canvas class="map-cv" id="euCv" width="960" height="840"></canvas>
     <div class="store-list" id="euPanel"></div>
+  </div>
+
+  <div id="asia" class="screen">
+    <div class="store-head">
+      <button class="back" id="btnAsBack" data-i18n="back">◄ Back</button>
+      <h2 data-i18n="asia">Asia</h2>
+      <span class="wallet"><canvas class="coin-ic" width="44" height="44"></canvas><span id="asCoins">0</span></span>
+    </div>
+    <canvas class="map-cv" id="asCv" width="960" height="840"></canvas>
+    <div class="store-list" id="asPanel"></div>
+  </div>
+
+  <div id="oceania" class="screen">
+    <div class="store-head">
+      <button class="back" id="btnOcBack" data-i18n="back">◄ Back</button>
+      <h2 data-i18n="oceania">Oceania</h2>
+      <span class="wallet"><canvas class="coin-ic" width="44" height="44"></canvas><span id="ocCoins">0</span></span>
+    </div>
+    <canvas class="map-cv" id="ocCv" width="960" height="840"></canvas>
+    <div class="store-list" id="ocPanel"></div>
   </div>
 
   <div id="hangarScr" class="screen">
@@ -377,7 +398,7 @@
 //  obstacle; a coin pays 1-2 marks depending on the region (v1.9), times the
 //  run multiplier (+1 every 12 gates, up to x4).
 // =====================================================================
-const VERSION = '1.9.0';
+const VERSION = '1.10.0';
 const W = 480, H = 960;              // 1 : 2, a phone held upright
 const GROUND = H - 34;
 // v1.6: hold to climb. While the throttle is held the engine pulls up with LIFT, otherwise gravity wins;
@@ -441,7 +462,30 @@ const COUNTRIES = {
   ic: { name: 'Isle of Fire and Ice', mark: ['#1f3a5f', '#e8f2f8', '#d8502a'], pal: ['#1f3a5f', '#d8502a'] },
 };
 // v1.8: every nation belongs to a continent; the store groups the planes by these
-const CONT_OF = { us: 'am', ca: 'am', tr: 'as', jp: 'as', au: 'oc' }, CONTINENTS = ['eu', 'am', 'as', 'oc'];
+// ---- v1.10: sixteen invented nations of Asia and three of Oceania (keys avoid the language-flag keys es / pt / cn / kr)
+Object.assign(COUNTRIES, {
+  kz: { name: 'Khanate of the Winds', mark: ['#b8742a', '#f4e4b8', '#5a8a9a'], pal: ['#b8742a', '#f4e4b8'] },
+  tk: { name: 'Emirate of Blue Domes', mark: ['#1f8a9a', '#f2ead2', '#2a4a8a'], pal: ['#1f8a9a', '#e9c33a'] },
+  pe: { name: 'Shahdom of the Gardens', mark: ['#3a6a4a', '#f2e6c8', '#a8324a'], pal: ['#3a6a4a', '#d8a03a'] },
+  ar: { name: 'Sheikhdom of the Dunes', mark: ['#c89a50', '#f8eed4', '#6a3a1f'], pal: ['#c89a50', '#6a3a1f'] },
+  mn: { name: 'Khaganate of the Eternal Sky', mark: ['#4a8ad8', '#f4f1e8', '#4a8ad8'], pal: ['#4a8ad8', '#f4f1e8'] },
+  sb: { name: 'Free Lands of the Taiga', mark: ['#24503a', '#e8eef0', '#3a6a9a'], pal: ['#24503a', '#3a6a9a'] },
+  hi: { name: 'Maharajdom of the Great Rivers', mark: ['#7a2a5a', '#f2d27a', '#7a2a5a'], pal: ['#7a2a5a', '#f2d27a'] },
+  dr: { name: 'Kingdom of the Spice Coast', mark: ['#2f7a3a', '#f2c230', '#a83a1f'], pal: ['#2f7a3a', '#f2c230'] },
+  cy: { name: 'Isle of the Still Lotus', mark: ['#2f6a5a', '#f8f0e0', '#d86a8a'], pal: ['#2f6a5a', '#d86a8a'] },
+  tb: { name: 'Kingdom of the High Snows', mark: ['#4a5a7a', '#f4f6f8', '#d8a83a'], pal: ['#4a5a7a', '#d8a83a'] },
+  th: { name: 'Kingdom of Golden Spires', mark: ['#6a1f2a', '#c8a020', '#6a1f2a'], pal: ['#6a1f2a', '#c8a020'] },
+  vn: { name: 'Kingdom of the Misty Coast', mark: ['#2a7a6a', '#f0e8d0', '#4a5a3a'], pal: ['#2a7a6a', '#f0e8d0'] },
+  id: { name: 'Union of the Spice Isles', mark: ['#1f6a8a', '#f2c230', '#2f7a45'], pal: ['#1f6a8a', '#f2c230'] },
+  ch: { name: 'Empire of Jade and Silk', mark: ['#2a3a5a', '#e8d8a8', '#4a8a6a'], pal: ['#2a3a5a', '#4a8a6a'] },
+  gk: { name: 'Great Kingdom of Quiet Mornings', mark: ['#5a3a7a', '#f4f0e8', '#3a8a8a'], pal: ['#5a3a7a', '#f4f0e8'] },
+  km: { name: 'Realm of the Smoking Peaks', mark: ['#5a4a3a', '#e8f0f4', '#4a8aa0'], pal: ['#5a4a3a', '#4a8aa0'] },
+  ea: { name: 'Republic of the Blue Ranges', mark: ['#2a5a9a', '#e8e4d8', '#3a6a3a'], pal: ['#2a5a9a', '#a8c8a0'] },
+  nz: { name: 'Isles of Ferns and Glaciers', mark: ['#1f3a2a', '#f4f4f0', '#3a8ab0'], pal: ['#1f3a2a', '#c8e0e8'] },
+  na: { name: 'Land of Crocodile Rivers', mark: ['#a83a1f', '#f2d8a8', '#2f6a5a'], pal: ['#a83a1f', '#2f6a5a'] },
+});
+const CONT_OF = { us: 'am', ca: 'am', tr: 'as', jp: 'as', au: 'oc', ea: 'oc', nz: 'oc', na: 'oc' }, CONTINENTS = ['eu', 'am', 'as', 'oc'];
+for (const k of ['kz', 'tk', 'pe', 'ar', 'mn', 'sb', 'hi', 'dr', 'cy', 'tb', 'th', 'vn', 'id', 'ch', 'gk', 'km']) CONT_OF[k] = 'as';
 const contOf = k => CONT_OF[k] || 'eu';
 function mark(c, k, x, y, r) {
   if (!COUNTRIES[k]) return;            // neutral planes (app icon) carry no national marking
@@ -524,6 +568,7 @@ function aero(c, t, o) {
   } else {
     const rudder = (dx, shade) => {
       c.save(); c.translate(dx, 0); tailPath(c, o.tailS, T, FH); c.fillStyle = o.fin || B; c.fill(); c.clip();
+      if (o.flagTail) { c.save(); c.translate(T - 10, -FH - 2); drawFlag(c, o.flagTail, 20, FH + 5); c.restore(); }   // v1.10: a national flag painted on the rudder
       if (o.rudder) { const w = 9 / o.rudder.length; o.rudder.forEach((col, i) => { c.fillStyle = col; c.fillRect(T - 9 + (o.rudder.length - 1 - i) * w, -FH - 5, w + .3, FH + 10); }); }
       if (shade) { c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(T - 20, -FH - 6, 44, FH + 14); }
       c.restore();
@@ -661,9 +706,9 @@ const PLANE_ROWS = [
   ['us_pelican', 'us', 'Winslow Bay Pelican', 1918, 'Freedom V12 pusher', 360, 133, 'Harbour flying boat', 'usa', 'Patrolled foggy harbours with a thermos, a pigeon basket and remarkable patience.',
     { fus: 'boat', body: '#7f8d99', dark: '#a9a48e', light: '#a7b4be', wing: '#d8c98c', wingDark: '#b5a76c', stab: '#b5a76c', nose: 24, tail: -42, finH: 19, gear: 'none', wings: [[-16, -10, 36, 3.8], [-20, -27, 44, 4.6]], struts: [-12, 14], cabane: false, tailS: 'round', rudder: [RED, WHT, BLU], cockpits: [17, 8], backNac: [{ x: -6, y: -21, w: 16, h: 7, dir: -1, p: 12 }], mark: [-18, 1, 3] }],
   ['ru_strizh', 'ru', 'Zimin Z-6 Strizh', 1915, 'Tourbillon rotary', 80, 126, 'Racing biplane', 'russia', 'The "Swift" swapped wheels for skis each November and kept flying when everything else froze.',
-    { fus: 'box', body: '#cbbf98', dark: '#9c916c', light: '#e2d8b5', eng: 'rotary', cowl: '#5f7f9a', nose: 18, tail: -30, finH: 14, wings: [[-12, 6, 28, 4], [-14, -18, 31, 5]], struts: [-8, 9], gear: 'skis', tailS: 'swallow', rudder: [RED, BLU, WHT], gun: 1, cockpits: [-5] }],
+    { fus: 'box', body: '#cbbf98', dark: '#9c916c', light: '#e2d8b5', eng: 'rotary', cowl: '#5f7f9a', nose: 18, tail: -30, finH: 14, wings: [[-12, 6, 28, 4], [-14, -18, 31, 5]], struts: [-8, 9], gear: 'skis', tailS: 'swallow', flagTail: 'ru', gun: 1, cockpits: [-5] }],
   ['ru_gagara', 'ru', 'Morozov Gagara', 1915, 'water-cooled nine', 150, 112, 'Touring flying boat', 'baltic', 'The "Loon" was happiest on rough water and once took off from a flooded parade ground.',
-    { fus: 'boat', body: '#8b5a2b', dark: '#bdb393', light: '#b07a40', wing: '#e3dcc2', wingDark: '#bdb393', nose: 24, tail: -42, finH: 18, gear: 'none', wings: [[-16, -10, 34, 3.5], [-18, -25, 38, 4]], struts: [-10, 12], cabane: false, tailS: 'comma', rudder: [RED, BLU, WHT], cockpits: [14, 6], backNac: [{ x: -5, y: -18, w: 14, h: 5.5, dir: -1 }], mark: [-18, 0, 2.8], extra: c => R(c, -18, -5, 4, 4, 1, '#d9d4c0') }],
+    { fus: 'boat', body: '#8b5a2b', dark: '#bdb393', light: '#b07a40', wing: '#e3dcc2', wingDark: '#bdb393', nose: 24, tail: -42, finH: 18, gear: 'none', wings: [[-16, -10, 34, 3.5], [-18, -25, 38, 4]], struts: [-10, 12], cabane: false, tailS: 'comma', flagTail: 'ru', cockpits: [14, 6], backNac: [{ x: -5, y: -18, w: 14, h: 5.5, dir: -1 }], mark: [-18, 0, 2.8], extra: c => R(c, -18, -5, 4, 4, 1, '#d9d4c0') }],
   ['ru_zhuravl', 'ru', 'Veresov Zhuravl', 1916, 'water-cooled nine', 150, 135, 'Survey biplane', 'russia', 'The "Crane" had long wings and longer legs, perfect for landing in fields nobody had mowed.',
     { fus: 'slim', body: '#d8d0b8', dark: '#a39c86', light: '#eee8d6', eng: 'radial', nose: 24, tail: -37, wings: [[-12, 6, 28, 4], [-22, -22, 44, 5]], struts: [-10, 0, 12], cockpits: [-11, -1], rear: -11, tailS: 'round', fin: '#4f74a6', paint: c => R(c, -18, -4.6, 3, 8, 0, '#4f74a6'), mark: [-25, -1, 2.8], wingTip: '#4f74a6' }],
   ['at_schwalbe', 'at', 'Kranich Schwalbe', 1910, 'Alpen straight-six', 100, 97, 'Touring monoplane', 'alps', 'The "Swallow" had wings and tail cut like a real bird. Cows looked up; so did the judges.',
@@ -743,11 +788,11 @@ const PLANE_ROWS = [
   ['us_mailcarrier', 'us', 'Prairie Mail Carrier', 1918, 'Freedom V12', 400, 170, 'Heavy night-mail biplane', 'usa', 'It flew the night air-mail route between New York and Chicago, guided by bonfires lit along the way.',
     { fus: 'box', body: '#3a4a5a', dark: '#28343f', light: '#566878', wing: '#4a5a6a', eng: 'ring', cowl: '#7a7a74', nose: 26, tail: -38, wings: BIG, struts: [-14, 0, 13], cockpits: [-6], tailS: 'round', rudder: [RED, WHT, BLU], extra: c => { bombs(c); CI(c, 22, 3, 1.6, '#ffe28a'); } }],
   ['ru_bogatyr', 'ru', 'Volkov Bogatyr', 1914, 'three water-cooled nines', 450, 112, 'Three-engine airliner', 'russia', 'The "Strong Knight": a huge airliner with a heated cabin, a sofa and even a small open deck on top for brave passengers.',
-    { scale: .86, fus: 'box', body: '#d8c9a0', dark: '#b0a27c', light: '#ece0c0', nose: 32, tail: -48, finH: 16, wings: [[-22, 8, 46, 5], [-24, -28, 50, 5.6]], struts: [-20, 0, 20], cabane: false, gear: 'bogie', cockpits: [22, 10, -2], tailS: 'round', rudder: [RED, BLU, WHT], nacelles: [{ x: -14, y: -21, w: 16, h: 8, dir: 1, p: 12 }, { x: 6, y: -21, w: 16, h: 8, dir: 1, p: 12 }], extra: c => { for (let i = 0; i < 5; i++) R(c, -14 + i * 7, -4, 4, 3, 1, '#9fc4d8'); R(c, -20, -11, 12, 2, 0, '#7a5a34'); } }],
+    { scale: .86, fus: 'box', body: '#d8c9a0', dark: '#b0a27c', light: '#ece0c0', nose: 32, tail: -48, finH: 16, wings: [[-22, 8, 46, 5], [-24, -28, 50, 5.6]], struts: [-20, 0, 20], cabane: false, gear: 'bogie', cockpits: [22, 10, -2], tailS: 'round', flagTail: 'ru', nacelles: [{ x: -14, y: -21, w: 16, h: 8, dir: 1, p: 12 }, { x: 6, y: -21, w: 16, h: 8, dir: 1, p: 12 }], extra: c => { for (let i = 0; i < 5; i++) R(c, -14 + i * 7, -4, 4, 3, 1, '#9fc4d8'); R(c, -20, -11, 12, 2, 0, '#7a5a34'); } }],
   ['ru_lastochka', 'ru', 'Zimin Lastochka', 1913, 'Tourbillon rotary', 80, 110, 'Touring monoplane', 'russia', 'The "Swallow" flew the first air-mail between two northern cities, with the letters in a leather bag.',
     { fus: 'truss', body: '#c9b98a', dark: '#a8986c', light: '#e4d6ae', wing: '#e8dcb8', stab: '#e8dcb8', fin: '#4f74a6', eng: 'rotary', cowl: '#8a8a86', nose: 17, tail: -35, wings: [[-8, -9, 28, 3.4]], pylon: 1, cockpits: [-2], tailS: 'swallow', finH: 13, gear: 'skis', mark: [-38, -7, 2.6] }],
   ['ru_burevestnik', 'ru', 'Veresov Burevestnik', 1919, 'water-cooled nine', 200, 190, 'Racing sesquiplane', 'russia', 'The "Petrel" loves strong wind. It won the winter race over the frozen bay.',
-    { fus: 'round', body: '#3f5a7a', dark: '#2a3f58', light: '#5f7c9c', wing: '#d8dee6', wingDark: '#b4bcc6', eng: 'spinner', cowl: '#b8261d', wings: SESQ, struts: 'V', tailS: 'swallow', fin: '#d8dee6', rudder: [RED, BLU, WHT], gun: 1, gear: 'skis' }],
+    { fus: 'round', body: '#3f5a7a', dark: '#2a3f58', light: '#5f7c9c', wing: '#d8dee6', wingDark: '#b4bcc6', eng: 'spinner', cowl: '#b8261d', wings: SESQ, struts: 'V', tailS: 'swallow', fin: '#d8dee6', flagTail: 'ru', gun: 1, gear: 'skis' }],
   ['at_adler', 'at', 'Donauwerk Adler', 1919, 'Danube straight-six', 230, 200, 'Racing biplane', 'alps', 'The "Eagle" won the race around the Alpine peaks thanks to its powerful climb.',
     { fus: 'round', body: '#4a3a2a', dark: '#30251a', light: '#6a5440', wing: '#d8c99c', wingDark: '#b9a878', eng: 'spinner', cowl: '#e9c33a', wings: SMALL, struts: 'X', tailS: 'shark', rudder: [RED, WHT, GRN], gun: 1, paint: band(4, 4, '#e9c33a'), mark: [-25, -1, 3] }],
   ['at_edelweiss', 'at', 'Kranich Edelweiss', 1916, 'Alpen straight-six', 160, 140, 'Two-seat sport biplane', 'alps', 'A sage-green two-seater with a white mountain flower on its side, used for sightseeing flights over the Alpine lakes.',
@@ -922,6 +967,160 @@ const PLANE_ROWS = [
   ['ic_geysir', 'ic', 'Hekla Geysir', 1919, 'Fjell straight-six', 210, 195, 'Racing floatplane', 'iceland', 'Named after the hot springs that shoot water high into the sky: a fast floatplane that jumps off the waves.',
     { fus: 'slim', body: '#2f6a8a', dark: '#1f4a66', light: '#4a8aaa', floatCol: '#e8f2f8', eng: 'inline', nose: 25, tail: -36, gear: 'floats', wings: SMALL, struts: 'N', cockpits: [-6], tailS: 'shark', fin: '#d8502a', gun: 1 }],
 ];
+// ---- v1.10: six planes for each new nation of Asia and Oceania. Dark and light tones come from the main colour.
+const SHADE = (h, k) => '#' + [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16), n = k < 0 ? v * (1 + k) : v + (255 - v) * k; return Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, '0'); }).join('');
+{
+  const Dk = h => SHADE(h, -.25), Lt = h => SHADE(h, .22);
+  const sch = (b, cowl, x = {}) => SCHOOL(b, Dk(b), Lt(b), cowl, x);
+  const rac = (b, w, cowl, fin, x) => RACER(b, Dk(b), Lt(b), w, Dk(w), cowl, fin, x);
+  const crg = (b, w, fin, x) => CARGO(b, Dk(b), Lt(b), w, Dk(w), fin, x);
+  const boat = (b, w, fin, x = {}) => ({ ...BOAT(b, Dk(b), Lt(b), w, Dk(w), fin), ...x });
+  const mono = (b, w, cowl, fin) => MONO(b, Dk(b), Lt(b), w, cowl, fin);
+  const ses = (b, w, cowl, fin, x) => SESQ_R(b, Dk(b), Lt(b), w, cowl, fin, x);
+  const tour = (b, w, cowl, fin) => TOURER(b, Dk(b), Lt(b), w, cowl, fin);
+  const flt = (b, w, fl, fin) => FLOAT(b, Dk(b), Lt(b), w, Dk(w), fl, fin);
+  const frace = (b, fl, fin) => ({ fus: 'slim', body: b, dark: Dk(b), light: Lt(b), floatCol: fl, eng: 'inline', nose: 25, tail: -36, gear: 'floats', wings: SMALL, struts: 'N', cockpits: [-6], tailS: 'shark', fin, gun: 1 });
+  const para = (b, w, fin) => ({ fus: 'truss', body: b, dark: Dk(b), light: Lt(b), wing: w, stab: w, fin, eng: 'rotary', cowl: '#8a8a86', nose: 17, tail: -35, wings: [[-11, -17, 32, 4]], parasol: 1, cockpits: [-3], tailS: 'comma', finH: 14, mark: [3, 0, 3.2] });
+  const twin = (b, fin) => ({ scale: .92, fus: 'pod', body: b, dark: Dk(b), light: Lt(b), nose: 16, tail: -40, finH: 16, wings: [[-16, 7, 36, 4], [-20, -22, 44, 5]], struts: [-12, 14], cabane: false, gear: 'bogie', twinTail: 1, fin, cockpits: [6], backNac: [{ x: 2, y: -13, w: 14, h: 8, dir: 1, p: 11 }], mark: [-5, 1, 3.4] });
+  const sport = (b, cowl, fin, x = {}) => ({ fus: 'box', body: b, dark: Dk(b), light: Lt(b), eng: 'rotary', cowl, nose: 19, wings: BI, cockpits: [-9, 2], gear: 'skid', tailS: 'round', fin, ...x });
+  const tiger = c => { for (let x = -24; x < 14; x += 7) LN(c, [[x, -6, x - 3, 4]], '#1d1d1d', 1.6); };
+  const S = 'Sparrow rotary', V12 = 'Forge V12', V8 = 'Prairie V8', D6 = 'Donner straight-six', A6 = 'Alpen straight-six', F12 = 'Falconet V12', P6 = 'Pennine straight-six', W9 = 'water-cooled nine', J6 = 'Fjell straight-six', R7 = '7-cylinder rotary';
+  PLANE_ROWS.push(
+    // ---- Khanate of the Winds
+    ['kz_tulpar', 'kz', 'Saryarka Tulpar', 1916, S, 90, 120, 'School biplane', 'as_steppe', 'Named after the winged horse of the old songs: a steady trainer that does not mind the steppe wind.', sch('#c89a5a', '#5a8a9a', { wing: '#f4e4b8', fin: '#b8742a' })],
+    ['kz_qyran', 'kz', 'Saryarka Qyran', 1919, V12, 300, 214, 'Racing biplane', 'as_steppe', 'The "Golden Eagle": brown and gold, built for the hunters’ races over the open steppe.', rac('#8a5a2a', '#e9c33a', '#e9c33a', '#8a5a2a')],
+    ['kz_boran', 'kz', 'Buran Boran', 1918, V8, 240, 142, 'Cargo biplane', 'as_steppe', 'The "Blizzard" carried flour and felt to the winter camps when no rider could get through.', crg('#e8e2d4', '#5a8a9a', '#5a8a9a', { gear: 'skis' })],
+    ['kz_argamak', 'kz', 'Buran Argamak', 1920, V12, 320, 222, 'Racing monoplane', 'as_steppe', 'Named after the fastest breed of horse: a slim racer that runs with the wind and never against it.', mono('#b8742a', '#f4e4b8', '#5a8a9a', '#5a8a9a')],
+    ['kz_sunqar', 'kz', 'Saryarka Sunqar', 1918, A6, 190, 188, 'Aerobatic sesquiplane', 'as_steppe', 'The "Falcon" spins and dives at every summer fair while the riders race on the ground below.', ses('#5a8a9a', '#f4e4b8', '#b8742a', '#b8742a')],
+    ['kz_keruen', 'kz', 'Buran Keruen', 1919, 'twin Donner sixes', 360, 150, 'Twin-engine air-taxi', 'as_steppe', 'The "Caravan" has two engines and a warm cabin, and it brings traders across the long dry steppe.', twin('#d8b884', '#5a8a9a')],
+    // ---- Emirate of Blue Domes
+    ['tk_bulbul', 'tk', 'Feruza Bulbul', 1915, S, 80, 115, 'School biplane', 'as_turkestan', 'The "Nightingale": a small blue trainer whose engine hums over the gardens of the domed city.', sch('#3aa8b8', '#e9c33a', { wing: '#f2ead2', fin: '#2a4a8a' })],
+    ['tk_lochin', 'tk', 'Zarafshan Lochin', 1918, D6, 200, 196, 'Racing sesquiplane', 'as_turkestan', 'The "Falcon": turquoise and gold, it won the race between the two great cities of blue domes.', ses('#1f8a9a', '#e9c33a', '#e9c33a', '#2a4a8a')],
+    ['tk_ipak', 'tk', 'Zarafshan Ipak', 1919, F12, 280, 158, 'Long-distance tourer', 'as_turkestan', 'The "Silk" flew the old trade road in three days. The caravans needed three months.', tour('#f2ead2', '#1f8a9a', '#2a4a8a', '#1f8a9a')],
+    ['tk_tuya', 'tk', 'Feruza Tuya', 1917, P6, 220, 138, 'Cargo biplane', 'as_turkestan', 'The "Camel" is slow and patient, and it can carry a whole market stall of melons.', crg('#c8a06a', '#f2ead2', '#1f8a9a')],
+    ['tk_anor', 'tk', 'Feruza Anor', 1913, R7, 70, 108, 'Parasol monoplane', 'as_turkestan', 'The "Pomegranate": a little red parasol plane for short hops between village bazaars.', para('#f2ead2', '#b8322a', '#b8322a')],
+    ['tk_laylak', 'tk', 'Zarafshan Laylak', 1920, V12, 310, 218, 'Racing monoplane', 'as_turkestan', 'The "Stork": white with black-tipped wings, fast and calm above the river valleys.', mono('#f4f1e8', '#1d1d1d', '#1f8a9a', '#1d1d1d')],
+    // ---- Shahdom of the Gardens
+    ['pe_toti', 'pe', 'Golestan Toti', 1915, S, 80, 116, 'School biplane', 'as_persia', 'The "Parrot": green with a red nose, the trainer every young pilot of the gardens starts on.', sch('#4f9a4a', '#c8322a', { wing: '#f2e6c8' })],
+    ['pe_shahin', 'pe', 'Simorgh Shahin', 1919, F12, 300, 212, 'Racing biplane', 'as_persia', 'The "Falcon": deep green and gold, it races over the salt desert at dawn, before the heat.', rac('#3a6a4a', '#d8a03a', '#d8a03a', '#d8a03a')],
+    ['pe_homa', 'pe', 'Simorgh Homa', 1918, F12, 280, 160, 'Long-distance tourer', 'as_persia', 'Named after the bird of good luck in the old tales: a calm tourer that crosses the high plateau.', tour('#e8d8b0', '#3a6a4a', '#a8324a', '#a8324a')],
+    ['pe_farsh', 'pe', 'Golestan Farsh', 1916, W9, 150, 128, 'Two-seat sport biplane', 'as_persia', 'The "Carpet": its body is painted with a red and blue pattern, like a flying rug from a story.', sport('#a8324a', '#d8a03a', '#2a4a8a', { wing: '#2a4a8a', extra: c => { for (let i = 0; i < 4; i++) PL(c, [[-20 + i * 7, 0], [-17 + i * 7, -3], [-14 + i * 7, 0], [-17 + i * 7, 3]], '#e9c33a'); } })],
+    ['pe_golnar', 'pe', 'Golestan Golnar', 1918, A6, 190, 186, 'Aerobatic sesquiplane', 'as_persia', 'The "Pomegranate Flower": bright red, it loops above the rose gardens at the spring festival.', ses('#c8322a', '#f2e6c8', '#3a6a4a', '#3a6a4a')],
+    ['pe_simorgh', 'pe', 'Golestan Simorgh', 1920, V12, 330, 224, 'Racing monoplane', 'as_persia', 'Named after the great bird of legend: a gold and green racer, the pride of the Shah’s air fair.', mono('#d8a03a', '#3a6a4a', '#3a6a4a', '#3a6a4a')],
+    // ---- Sheikhdom of the Dunes
+    ['ar_hudhud', 'ar', 'Wahat Hudhud', 1915, S, 80, 112, 'School biplane', 'as_arabia', 'The "Hoopoe": sand-coloured with a striped crest on the nose, a gentle trainer for the oasis school.', sch('#d8b078', '#1d1d1d', { wing: '#f8eed4', fin: '#1d1d1d', extra: c => LN(c, [[14, -6, 10, -11], [10, -6, 6, -11]], '#1d1d1d', 1.2) })],
+    ['ar_saqr', 'ar', 'Rimal Saqr', 1919, V12, 300, 216, 'Racing biplane', 'as_arabia', 'The "Falcon": white and gold, it flies across the dunes in the great falcon cup.', rac('#f8eed4', '#d8a83a', '#d8a83a', '#6a3a1f')],
+    ['ar_jamal', 'ar', 'Wahat Jamal', 1917, V8, 240, 136, 'Cargo biplane', 'as_arabia', 'The "Camel" carries water, dates and mail to the far wells and never complains about the heat.', crg('#c89a50', '#f8eed4', '#6a3a1f')],
+    ['ar_ghazal', 'ar', 'Rimal Ghazal', 1920, V12, 320, 220, 'Racing monoplane', 'as_arabia', 'The "Gazelle": light, fast and pale gold, it leaps from one dune top to the next.', mono('#e0c080', '#f8eed4', '#6a3a1f', '#6a3a1f')],
+    ['ar_rih', 'ar', 'Rimal Rih', 1918, D6, 210, 196, 'Racing sesquiplane', 'as_arabia', 'The "Wind" arrives before its own sound and leaves a long trail of sand behind it.', ses('#f0e4c8', '#c89a50', '#2a6a8a', '#2a6a8a')],
+    ['ar_najm', 'ar', 'Wahat Najm', 1919, F12, 280, 158, 'Long-distance tourer', 'as_arabia', 'The "Star" flew at night across the empty sands with only the stars to guide it.', tour('#2a3a5a', '#f8eed4', '#d8a83a', '#d8a83a')],
+    // ---- Khaganate of the Eternal Sky
+    ['mn_takhi', 'mn', 'Khangai Takhi', 1915, S, 80, 114, 'School biplane', 'as_mongolia', 'The "Wild Horse": short, sturdy and brown, it lands on any flat piece of grassland.', sch('#a8784a', '#3a3a3a', { wing: '#f4f1e8', fin: '#4a8ad8' })],
+    ['mn_burged', 'mn', 'Tengri Burged', 1919, V12, 300, 214, 'Racing biplane', 'as_mongolia', 'The "Eagle": sky blue with white wings, it circles high over the endless grass.', rac('#4a8ad8', '#f4f1e8', '#f4f1e8', '#f4f1e8')],
+    ['mn_ger', 'mn', 'Khangai Ger', 1918, V8, 240, 140, 'Cargo biplane', 'as_mongolia', 'Named after the round felt tent: it can move a whole home, stove and all, to new pastures.', crg('#f4f1e8', '#4a8ad8', '#c8402a')],
+    ['mn_khulan', 'mn', 'Tengri Khulan', 1918, D6, 200, 194, 'Racing sesquiplane', 'as_mongolia', 'The "Wild Ass" runs fast across the stony desert and stops for nothing but storms.', ses('#c8a878', '#f4f1e8', '#4a8ad8', '#4a8ad8')],
+    ['mn_shonkhor', 'mn', 'Tengri Shonkhor', 1920, V12, 310, 220, 'Racing monoplane', 'as_mongolia', 'The "Falcon": white and quick, it won the long race from the lakes to the desert.', mono('#e8e4dc', '#4a8ad8', '#4a8ad8', '#4a8ad8')],
+    ['mn_naadam', 'mn', 'Khangai Naadam', 1916, W9, 150, 126, 'Two-seat sport biplane', 'as_mongolia', 'Built for the summer games: it gives rides above the horse races, the archers and the wrestlers.', sport('#c8402a', '#e9c33a', '#4a8ad8', { wing: '#f4f1e8' })],
+    // ---- Free Lands of the Taiga
+    ['sb_sobol', 'sb', 'Kedr Sobol', 1915, S, 80, 112, 'School biplane', 'as_siberia', 'The "Sable": dark brown and soft-spoken, a trainer on skis for the snowy clearings.', sch('#5a3a26', '#3a6a9a', { wing: '#e8eef0', gear: 'skis' })],
+    ['sb_glukhar', 'sb', 'Kedr Glukhar', 1919, V12, 290, 210, 'Racing biplane', 'as_siberia', 'The "Wood Grouse": black with a red brow on the cowling, loud and quick over the taiga.', rac('#26282c', '#3a3e44', '#c8322a', '#c8322a')],
+    ['sb_nerpa', 'sb', 'Omul Nerpa', 1918, P6, 230, 138, 'Touring flying boat', 'as_siberia', 'The "Lake Seal": a grey flying boat that lives on the great deep lake, where the water is clear as glass.', boat('#7a8490', '#e8eef0', '#3a6a9a')],
+    ['sb_sokhaty', 'sb', 'Kedr Sokhaty', 1917, V8, 240, 134, 'Cargo biplane', 'as_siberia', 'The "Elk": big, brown and on skis, it hauls logs, furs and mail between the forest villages.', crg('#6a4a30', '#e8eef0', '#24503a', { gear: 'skis' })],
+    ['sb_taimen', 'sb', 'Omul Taimen', 1919, J6, 210, 196, 'Racing floatplane', 'as_siberia', 'Named after the great river fish: a green floatplane that jumps from the water like its namesake.', frace('#3a6a4a', '#e8eef0', '#c8322a')],
+    ['sb_kedrovka', 'sb', 'Kedr Kedrovka', 1919, F12, 280, 156, 'Long-distance tourer', 'as_siberia', 'The "Nutcracker": brown and white, built to cross a thousand miles of forest without a stop.', tour('#6a4a30', '#e8eef0', '#24503a', '#24503a')],
+    // ---- Maharajdom of the Great Rivers
+    ['hi_tota', 'hi', 'Mayur Tota', 1915, S, 80, 114, 'School biplane', 'as_hindustan', 'The "Parakeet": bright green and very chatty, a trainer for the river plains.', sch('#4fb04a', '#c8322a', { wing: '#f2d27a' })],
+    ['hi_baaz', 'hi', 'Sapta Baaz', 1919, V12, 300, 213, 'Racing biplane', 'as_hindustan', 'The "Hawk": purple and gold, it raced the whole length of the great river in one day.', rac('#7a2a5a', '#f2d27a', '#f2d27a', '#f2d27a')],
+    ['hi_hathi', 'hi', 'Sapta Hathi', 1918, V8, 250, 136, 'Cargo biplane', 'as_hindustan', 'The "Elephant": grey, huge and gentle. It carries wedding guests, cloth and sweets between the river towns.', crg('#8a8a90', '#f2d27a', '#7a2a5a')],
+    ['hi_mor', 'hi', 'Mayur Mor', 1918, A6, 190, 188, 'Aerobatic sesquiplane', 'as_hindustan', 'The "Peacock": blue and green with wings painted like feathers, it dances above the palace gardens.', ses('#1f6a8a', '#2f9a7a', '#e9c33a', '#2f9a7a')],
+    ['hi_sarus', 'hi', 'Mayur Sarus', 1917, W9, 200, 130, 'Touring floatplane', 'as_hindustan', 'The "Crane": grey with a red head, it lands softly on the wide slow rivers.', flt('#a8aab0', '#f2ead8', '#e8e4d8', '#c8322a')],
+    ['hi_garuda', 'hi', 'Sapta Garuda', 1920, V12, 330, 225, 'Racing monoplane', 'as_hindustan', 'Named after the king of birds from the old tales: a gold racer as fast as the monsoon wind.', mono('#e0b040', '#7a2a5a', '#7a2a5a', '#7a2a5a')],
+    // ---- Kingdom of the Spice Coast
+    ['dr_kili', 'dr', 'Ilai Kili', 1915, S, 80, 113, 'School biplane', 'as_spice', 'The "Parrot": green with a red beak, the first plane of many young pilots on the spice coast.', sch('#3f9a3a', '#c8322a', { wing: '#f2e6c0' })],
+    ['dr_puli', 'dr', 'Malai Puli', 1919, V12, 300, 214, 'Racing biplane', 'as_spice', 'The "Tiger": orange with black stripes, it races low over the tea hills and the jungle.', rac('#e8862a', '#1d1d1d', '#1d1d1d', '#1d1d1d', { paint: tiger })],
+    ['dr_vallam', 'dr', 'Ilai Vallam', 1918, D6, 180, 138, 'Harbour flying boat', 'as_spice', 'Named after the long river boats: it carries people along the green backwaters and lagoons.', boat('#8a5a30', '#f2e6c0', '#2f7a3a')],
+    ['dr_yaanai', 'dr', 'Malai Yaanai', 1917, V8, 240, 136, 'Cargo biplane', 'as_spice', 'The "Elephant": slow and strong, it brings pepper, tea and cardamom down to the port.', crg('#7a7a80', '#f2c230', '#2f7a3a')],
+    ['dr_milagu', 'dr', 'Malai Milagu', 1918, D6, 210, 195, 'Racing sesquiplane', 'as_spice', 'The "Pepper": small, black and hot-tempered, the fastest thing on the coast.', ses('#2a2a2a', '#a83a1f', '#a83a1f', '#a83a1f')],
+    ['dr_kaakkai', 'dr', 'Ilai Kaakkai', 1913, R7, 70, 106, 'Parasol monoplane', 'as_spice', 'The "Crow": black, clever and cheap to fly, it carries letters between the temple towns.', para('#2a2a2e', '#f2c230', '#2f7a3a')],
+    // ---- Isle of the Still Lotus
+    ['cy_gira', 'cy', 'Sandun Gira', 1915, S, 80, 112, 'School biplane', 'as_lotus', 'The "Parrot": a green trainer that learns to fly over the rice fields around the bell shrines.', sch('#4fa84a', '#e88a2a', { wing: '#f8f0e0' })],
+    ['cy_monara', 'cy', 'Nelum Monara', 1918, A6, 190, 186, 'Aerobatic sesquiplane', 'as_lotus', 'The "Peacock" shows off its painted tail at the Lantern Festival, when the monks light ten thousand lamps.', ses('#1f6a8a', '#2f9a7a', '#d86a8a', '#2f9a7a')],
+    ['cy_handa', 'cy', 'Nelum Handa', 1918, W9, 200, 130, 'Touring floatplane', 'as_lotus', 'The "Moon": pale and quiet, it carries pilgrims to the island shrine on full-moon nights.', flt('#e8e4d8', '#f8f0e0', '#d8d4c4', '#2f6a5a')],
+    ['cy_ali', 'cy', 'Sandun Ali', 1917, V8, 230, 134, 'Cargo biplane', 'as_lotus', 'The "Elephant": saffron and maroon like the monks’ robes, it carries tea from the hills to the harbour.', crg('#e88a2a', '#7a2a3a', '#7a2a3a')],
+    ['cy_nelum', 'cy', 'Nelum Lotus', 1920, V12, 310, 218, 'Racing monoplane', 'as_lotus', 'Pink and white. Its pilots say the Way of the Still Lotus taught them to fly calm and fast.', mono('#f0b0c0', '#f8f0e0', '#2f6a5a', '#2f6a5a')],
+    ['cy_diya', 'cy', 'Sandun Diya', 1918, D6, 180, 136, 'Harbour flying boat', 'as_lotus', 'The "Water": a small flying boat that hops between the fishing villages on stilts.', boat('#2f6a5a', '#f8f0e0', '#e88a2a')],
+    // ---- Kingdom of the High Snows
+    ['tb_dzo', 'tb', 'Gangri Dzo', 1915, S, 80, 108, 'School biplane', 'as_snows', 'Named after the shaggy mountain cattle: slow and strong, it climbs where the air is thin.', sch('#5a4030', '#d8a83a', { wing: '#f4f6f8', gear: 'skis' })],
+    ['tb_khyung', 'tb', 'Lungta Khyung', 1919, V12, 300, 208, 'Racing biplane', 'as_snows', 'Named after the horned eagle of the old tales: slate blue and gold, it races between the highest monasteries.', rac('#4a5a7a', '#d8a83a', '#d8a83a', '#d8a83a')],
+    ['tb_yak', 'tb', 'Gangri Yak', 1918, V8, 260, 132, 'Cargo biplane', 'as_snows', 'The "Yak" carries salt, butter and barley over passes higher than the clouds.', crg('#3a3028', '#f4f6f8', '#b8402a', { gear: 'skis' })],
+    ['tb_senge', 'tb', 'Lungta Senge', 1918, A6, 190, 184, 'Aerobatic sesquiplane', 'as_snows', 'The "Snow Lion": white with a turquoise mane on the cowling, it plays in the mountain winds.', ses('#f4f6f8', '#3aa8a0', '#3aa8a0', '#3aa8a0')],
+    ['tb_lungta', 'tb', 'Lungta Wind Horse', 1919, F12, 280, 154, 'Long-distance tourer', 'as_snows', 'Named after the bright flags that flutter on every pass. It carries their wishes far over the peaks.', tour('#f4f6f8', '#4a5a7a', '#b8402a', '#2a6ab8')],
+    ['tb_ri', 'tb', 'Gangri Ri', 1920, V12, 320, 216, 'Racing monoplane', 'as_snows', 'The "Mountain": a white racer built to set the height record above the eternal snows.', mono('#f4f6f8', '#4a5a7a', '#4a5a7a', '#d8a83a')],
+    // ---- Kingdom of Golden Spires
+    ['th_nok', 'th', 'Nakhon Nok', 1915, S, 80, 112, 'School biplane', 'as_spires', 'The "Little Bird": gold and cream, the trainer of the river school next to the temple.', sch('#d8a83a', '#6a1f2a', { wing: '#f4ecd8' })],
+    ['th_hong', 'th', 'Suvarna Hong', 1918, D6, 200, 194, 'Racing sesquiplane', 'as_spires', 'The "Golden Swan": gold and maroon like the royal barges, it races along the river.', ses('#c8a020', '#6a1f2a', '#6a1f2a', '#6a1f2a')],
+    ['th_chang', 'th', 'Nakhon Chang', 1917, V8, 240, 135, 'Cargo biplane', 'as_spires', 'The "Elephant": grey and strong, it carries teak logs and sacks of rice down from the hills.', crg('#8a8a8e', '#c8a020', '#6a1f2a')],
+    ['th_pla', 'th', 'Nakhon Pla', 1918, W9, 200, 130, 'Touring floatplane', 'as_spires', 'The "Fish" lands on the canals of the floating market and taxis between the boats.', flt('#5a8aa0', '#f4ecd8', '#e8e0c8', '#6a1f2a')],
+    ['th_mali', 'th', 'Nakhon Mali', 1916, W9, 150, 127, 'Two-seat sport biplane', 'as_spires', 'The "Jasmine": white with a green nose, a two-seater for sightseeing over the temple roofs.', sport('#f4f1e8', '#3a8a4a', '#3a8a4a')],
+    ['th_krut', 'th', 'Suvarna Krut', 1920, V12, 320, 221, 'Racing monoplane', 'as_spires', 'Named after the bird-man of the old legends: a gold racer that shines like a temple spire.', mono('#d8a830', '#6a1f2a', '#6a1f2a', '#6a1f2a')],
+    // ---- Kingdom of the Misty Coast
+    ['vn_en', 'vn', 'Ngoc En', 1915, S, 80, 113, 'School biplane', 'as_coast', 'The "Swallow": small and dark blue, it learns to fly between the misty stone towers of the bay.', sch('#2a3a6a', '#f0e8d0', { wing: '#f0e8d0', belly: '#f4f1e8' })],
+    ['vn_rong', 'vn', 'Ha May Rong', 1919, V12, 300, 212, 'Racing biplane', 'as_coast', 'The "Dragon": jade green with a gold tail, it races along the coast as if it had risen from the sea.', rac('#2a7a6a', '#d8a83a', '#d8a83a', '#d8a83a')],
+    ['vn_trau', 'vn', 'Ngoc Trau', 1917, V8, 230, 132, 'Cargo biplane', 'as_coast', 'The "Water Buffalo": slow, grey and tireless, it carries rice from the mountain terraces to the coast.', crg('#6a6a70', '#f0e8d0', '#2a7a6a')],
+    ['vn_thuyen', 'vn', 'Ha May Thuyen', 1918, D6, 180, 138, 'Harbour flying boat', 'as_coast', 'The "Boat" has eyes painted on its bow like the fishing boats, so it can always find its way home.', boat('#3a5a8a', '#f0e8d0', '#c8322a', { extra: c => { CI(c, 22, -1, 2.2, '#fff'); CI(c, 22.5, -1, 1.1, '#111'); } })],
+    ['vn_hac', 'vn', 'Ngoc Hac', 1918, A6, 190, 186, 'Aerobatic sesquiplane', 'as_coast', 'The "Crane": white with black wing tips, it dances over the rice terraces in the mountains.', ses('#f4f2ea', '#f4f2ea', '#1d1d1d', '#1d1d1d', { wingTip: '#1d1d1d' })],
+    ['vn_sen', 'vn', 'Ha May Sen', 1919, J6, 210, 196, 'Racing floatplane', 'as_coast', 'The "Lotus": a pink and jade floatplane that skims over the bay at dawn.', frace('#e8a0b0', '#2a7a6a', '#2a7a6a')],
+    // ---- Union of the Spice Isles
+    ['id_kancil', 'id', 'Nusa Kancil', 1915, S, 80, 112, 'School biplane', 'as_isles', 'Named after the mouse-deer of the old tales: small and clever, a trainer that outwits every crosswind.', sch('#a8784a', '#f2c230', { wing: '#f4ecd0' })],
+    ['id_elang', 'id', 'Rempah Elang', 1919, V12, 300, 212, 'Racing biplane', 'as_isles', 'The "Eagle": brown with a white head, it patrols the long chain of volcano islands.', rac('#6a4a2a', '#f4f1e8', '#f2c230', '#1f6a8a')],
+    ['id_penyu', 'id', 'Nusa Penyu', 1918, P6, 230, 138, 'Touring flying boat', 'as_isles', 'The "Sea Turtle": green and round, it swims from island to island and never hurries.', boat('#3a7a4a', '#f4ecd0', '#1f6a8a')],
+    ['id_rangkong', 'id', 'Rempah Rangkong', 1917, V8, 240, 136, 'Cargo biplane', 'as_isles', 'The "Hornbill": black and white with a big yellow nose, it carries cloves and nutmeg to the harbours.', crg('#1d1d1d', '#f4f1e8', '#f2c230', { extra: c => { bombs(c); PL(c, [[24, -6], [34, -2], [24, 2]], '#f2c230'); } })],
+    ['id_cendrawasih', 'id', 'Rempah Cendrawasih', 1920, V12, 320, 220, 'Racing monoplane', 'as_isles', 'The "Bird of Paradise": gold and red, the most beautiful racer on the islands.', mono('#e0a830', '#c8322a', '#c8322a', '#c8322a')],
+    ['id_pinisi', 'id', 'Nusa Pinisi', 1919, J6, 210, 195, 'Racing floatplane', 'as_isles', 'Named after the tall wooden sailing ships: a floatplane that races the trade winds between the isles.', frace('#8a5a30', '#f4ecd0', '#1f6a8a')],
+    // ---- Empire of Jade and Silk
+    ['ch_yan', 'ch', 'Yuhua Yan', 1915, S, 80, 114, 'School biplane', 'as_jade', 'The "Wild Goose": grey-blue and patient, the first plane of the flying school by the river gorges.', sch('#7a8a9a', '#2a3a5a', { wing: '#e8d8a8' })],
+    ['ch_long', 'ch', 'Changfeng Long', 1919, V12, 310, 214, 'Racing biplane', 'as_jade', 'The "Dragon": ink blue with jade wings, the champion of the lantern race.', rac('#2a3a5a', '#4a8a6a', '#4a8a6a', '#4a8a6a')],
+    ['ch_feng', 'ch', 'Changfeng Feng', 1919, F12, 290, 160, 'Long-distance tourer', 'as_jade', 'The "Phoenix": red and gold, it flew from the far west of the empire to the eastern sea.', tour('#b8322a', '#e0b040', '#e0b040', '#e0b040')],
+    ['ch_xiongmao', 'ch', 'Yuhua Xiongmao', 1917, V8, 240, 134, 'Cargo biplane', 'as_jade', 'The "Panda": black and white, round and calm, it carries tea and bamboo out of the misty mountains.', crg('#f4f1e8', '#1d1d1d', '#1d1d1d')],
+    ['ch_jinyu', 'ch', 'Yuhua Jinyu', 1918, D6, 180, 138, 'Harbour flying boat', 'as_jade', 'The "Goldfish": orange and white, a small flying boat for the rivers and the quiet lakes.', boat('#e8762a', '#f4f1e8', '#f4f1e8')],
+    ['ch_he', 'ch', 'Changfeng He', 1918, A6, 190, 188, 'Aerobatic sesquiplane', 'as_jade', 'The "Crane": white with a red crown, it loops slowly over the pagodas and the green peaks.', ses('#f4f2ea', '#f4f2ea', '#c8322a', '#1d1d1d')],
+    // ---- Great Kingdom of Quiet Mornings
+    ['gk_kkachi', 'gk', 'Haneul Kkachi', 1915, S, 80, 113, 'School biplane', 'as_mornings', 'The "Magpie": black and white, said to bring good news to every village where it lands.', sch('#1d1f24', '#3a8a8a', { wing: '#f4f0e8', belly: '#f4f0e8' })],
+    ['gk_horangi', 'gk', 'Hanbit Horangi', 1919, V12, 300, 212, 'Racing biplane', 'as_mornings', 'The "Tiger" of the mountains: orange with black stripes, it races along the rocky ridges.', rac('#e8862a', '#f4f0e8', '#1d1d1d', '#1d1d1d', { paint: tiger })],
+    ['gk_geobuk', 'gk', 'Hanbit Geobuk', 1918, P6, 230, 136, 'Touring flying boat', 'as_mornings', 'The "Turtle": named after the armoured ships of old, with a back painted like a shell.', boat('#3a6a5a', '#f4f0e8', '#5a3a7a')],
+    ['gk_hak', 'gk', 'Haneul Hak', 1918, A6, 190, 186, 'Aerobatic sesquiplane', 'as_mornings', 'The "Crane": white and plum, it rises slowly over the mountain temples in the morning mist.', ses('#f4f0e8', '#f4f0e8', '#5a3a7a', '#5a3a7a')],
+    ['gk_maehwa', 'gk', 'Haneul Maehwa', 1916, W9, 150, 127, 'Two-seat sport biplane', 'as_mornings', 'The "Plum Blossom": pale pink, a two-seater for flights over the palace gardens in early spring.', sport('#f0c8d4', '#5a3a7a', '#5a3a7a')],
+    ['gk_haetae', 'gk', 'Hanbit Haetae', 1920, V12, 320, 220, 'Racing monoplane', 'as_mornings', 'Named after the lion-like guardian of the old palaces: a plum racer that guards its lead to the end.', mono('#5a3a7a', '#f4f0e8', '#3a8a8a', '#3a8a8a')],
+    // ---- Realm of the Smoking Peaks
+    ['km_olen', 'km', 'Kamen Olen', 1915, S, 80, 110, 'School biplane', 'as_kamchatka', 'The "Reindeer": brown and white on skis, it trains young pilots on the frozen tundra.', sch('#8a6a4a', '#4a8aa0', { wing: '#e8f0f4', gear: 'skis' })],
+    ['km_orlan', 'km', 'Sopka Orlan', 1919, V12, 300, 210, 'Racing biplane', 'as_kamchatka', 'The "Sea Eagle": dark brown with white wings, it hunts the wind along the volcano coast.', rac('#4a3424', '#f4f4f0', '#e8b030', '#f4f4f0')],
+    ['km_morzh', 'km', 'Kamen Morzh', 1918, P6, 230, 134, 'Touring flying boat', 'as_kamchatka', 'The "Walrus": heavy and grey, it works among the ice floes and is never in a hurry.', boat('#6a6460', '#e8f0f4', '#4a8aa0')],
+    ['km_kit', 'km', 'Sopka Kit', 1918, V8, 250, 134, 'Cargo biplane', 'as_kamchatka', 'The "Whale": big and blue-grey, it carries supplies to the reindeer camps across the icy tundra.', crg('#5a6a7a', '#e8f0f4', '#4a8aa0', { gear: 'skis' })],
+    ['km_lisa', 'km', 'Sopka Lisa', 1918, D6, 210, 194, 'Racing sesquiplane', 'as_kamchatka', 'The "Fox": bright red-brown, quick and sly, it slips between the smoking peaks.', ses('#c8642a', '#f4f1e8', '#f4f1e8', '#f4f1e8')],
+    ['km_kaira', 'km', 'Kamen Kaira', 1919, J6, 210, 192, 'Racing floatplane', 'as_kamchatka', 'The "Guillemot": black and white, it dives toward the sea and rises again from the waves.', frace('#1d1f24', '#f4f4f0', '#f4f4f0')],
+    // ---- Republic of the Blue Ranges
+    ['ea_rosella', 'ea', 'Bluegum Rosella', 1915, S, 80, 114, 'School biplane', 'oc_east', 'Red, blue and yellow like the parrot: a cheerful trainer above the gum tree valleys.', sch('#c8322a', '#2a5a9a', { wing: '#f2d040', fin: '#2a5a9a' })],
+    ['ea_lyrebird', 'ea', 'Ironbark Lyrebird', 1918, A6, 190, 188, 'Aerobatic sesquiplane', 'oc_east', 'It copies any trick it sees, just like the bird that copies every sound in the forest.', ses('#7a5a3a', '#e8e4d8', '#3a6a3a', '#3a6a3a')],
+    ['ea_koala', 'ea', 'Bluegum Koala', 1917, V8, 230, 134, 'Cargo biplane', 'oc_east', 'Grey, round and sleepy: a slow cargo plane that carries timber and wool over the blue ridges.', crg('#8a8e94', '#e8e4d8', '#2a5a9a')],
+    ['ea_possum', 'ea', 'Bluegum Possum', 1916, W9, 150, 126, 'Two-seat sport biplane', 'oc_east', 'A small grey two-seater that flies best at dusk, like the animal it is named after.', sport('#6a6a70', '#2a5a9a', '#2a5a9a', { wing: '#e8e4d8' })],
+    ['ea_wattle', 'ea', 'Ironbark Wattle', 1920, V12, 320, 219, 'Racing monoplane', 'oc_east', 'Bright gold like the spring blossom, the fastest racer of the eastern coast.', mono('#f0c020', '#3a6a3a', '#3a6a3a', '#3a6a3a')],
+    ['ea_pelican', 'ea', 'Ironbark Pelican', 1918, P6, 230, 138, 'Touring flying boat', 'oc_east', 'A white flying boat with a big yellow nose that lands on the coastal lagoons.', boat('#f4f2ea', '#e8e4d8', '#2a5a9a', { extra: c => PL(c, [[24, -3], [36, 0], [24, 3]], '#f2c230') })],
+    // ---- Isles of Ferns and Glaciers
+    ['nz_kiwi', 'nz', 'Kauri Kiwi', 1915, S, 80, 108, 'School biplane', 'oc_nz', 'Named after a bird that cannot fly at all, which the pilots find very funny. The plane flies fine.', sch('#7a5a3a', '#1f3a2a', { wing: '#f4f4f0' })],
+    ['nz_kea', 'nz', 'Tussock Kea', 1919, V12, 300, 210, 'Racing biplane', 'oc_nz', 'Named after the mountain parrot: green with orange under the wings, cheeky and quick in the alpine wind.', rac('#4a6a3a', '#e8762a', '#e8762a', '#1f3a2a')],
+    ['nz_tui', 'nz', 'Kauri Tui', 1918, A6, 190, 186, 'Aerobatic sesquiplane', 'oc_nz', 'Dark green with a white tuft on the nose, it sings and tumbles over the fern forests.', ses('#1f3a2a', '#f4f4f0', '#f4f4f0', '#3a8ab0')],
+    ['nz_albatross', 'nz', 'Tussock Albatross', 1919, F12, 280, 158, 'Long-distance tourer', 'oc_nz', 'White with long wings, built to cross the cold southern ocean without landing.', tour('#f4f4f0', '#3a3a3a', '#3a8ab0', '#3a8ab0')],
+    ['nz_takahe', 'nz', 'Kauri Takahe', 1917, V8, 230, 133, 'Cargo biplane', 'oc_nz', 'Blue and green with a red nose: heavy, slow and very rare, just like the bird.', crg('#2a6a8a', '#3a8a5a', '#c8322a')],
+    ['nz_kereru', 'nz', 'Tussock Kereru', 1919, J6, 210, 194, 'Racing floatplane', 'oc_nz', 'The "Wood Pigeon": green and white, it lands on the glacier lakes at the foot of the mountains.', frace('#3a7a4a', '#f4f4f0', '#f4f4f0')],
+    // ---- Land of Crocodile Rivers
+    ['na_brolga', 'na', 'Billabong Brolga', 1915, S, 80, 112, 'School biplane', 'oc_north', 'Grey with a red head like the dancing crane, a trainer for the flat wet plains.', sch('#9a9ca2', '#c8322a', { wing: '#f2d8a8' })],
+    ['na_jabiru', 'na', 'Escarpment Jabiru', 1919, F12, 280, 156, 'Long-distance tourer', 'oc_north', 'Black, white and long-legged like the stork, it flies across the wide tropical north.', tour('#1d1f24', '#f4f1e8', '#c8322a', '#2f6a5a')],
+    ['na_croc', 'na', 'Billabong Croc', 1918, P6, 230, 136, 'Touring flying boat', 'oc_north', 'A green flying boat with a long snout, at home in the muddy rivers and the mangroves.', boat('#4a6a3a', '#f2d8a8', '#2f6a5a')],
+    ['na_barra', 'na', 'Billabong Barra', 1919, J6, 210, 196, 'Racing floatplane', 'oc_north', 'Silver like the big river fish, it jumps off the water at the start of every race.', frace('#b8c0c8', '#f2d8a8', '#2f6a5a')],
+    ['na_frillneck', 'na', 'Escarpment Frillneck', 1918, D6, 210, 194, 'Racing sesquiplane', 'oc_north', 'Named after the lizard that opens a wide collar when it is angry. It has the same bad temper.', ses('#a87a4a', '#f2d8a8', '#e8762a', '#e8762a')],
+    ['na_termite', 'na', 'Escarpment Termite', 1917, V8, 240, 134, 'Cargo biplane', 'oc_north', 'Red-brown like the tall termite towers, it carries supplies to the cattle stations in the wet season.', crg('#a83a1f', '#f2d8a8', '#2f6a5a')],
+  );
+}
 const PLANES = PLANE_ROWS.map(([id, ck, name, year, engine, hp, kmh, cls, scene, history, recipe]) => ({ id, ck, name, year, power: `${hp} hp (${engine})`, hp, kmh, cls, scene, history, recipe: recipe && { ...recipe, ck } }));
 const STARTER = 'uk_fledgling';
 // ---- Economy: rank by performance (speed + a share of total power); the dearest plane costs about 1300
@@ -964,6 +1163,28 @@ const FICT_FLAGS = {
   ge(c, w, h) { R(c, 0, 0, w, h, 0, '#7a1f2a'); PL(c, [[0, h], [w * .3, h * .55], [w * .45, h * .7], [w * .7, h * .4], [w, h * .8], [w, h]], '#f4f1e8'); c.fillStyle = '#e9c33a'; c.beginPath(); c.ellipse(w / 2, h * .3, h * .2, h * .12, 0, 0, TAU); c.fill(); for (let i = -2; i <= 2; i++) CI(c, w / 2 + i * h * .07, h * .3, h * .045, '#c8961c'); },
   ic(c, w, h) { R(c, 0, 0, w, h, 0, '#1f3a5f'); PL(c, [[w * .22, h * .78], [w * .46, h * .3], [w * .54, h * .3], [w * .78, h * .78]], '#e8f2f8'); PL(c, [[w * .46, h * .3], [w * .54, h * .3], [w * .58, h * .4], [w * .42, h * .4]], '#d8502a'); CI(c, w * .5, h * .18, h * .08, '#d8502a'); R(c, 0, h * .78, w, h * .22, 0, '#d8502a'); },
 };
+// ---- v1.10: flags of the invented nations of Asia and Oceania (none of them copies a real flag)
+Object.assign(FICT_FLAGS, {
+  kz(c, w, h) { R(c, 0, 0, w, h, 0, '#b8742a'); R(c, 0, 0, w, h * .48, 0, '#5a8a9a'); CI(c, w * .28, h * .48, h * .2, '#f4e4b8'); R(c, 0, h * .48, w, h * .52, 0, '#b8742a'); for (const y of [.18, .32]) wave(c, h * y, h * .03, w, '#f4e4b8', h * .04, 2); for (const y of [.66, .82]) wave(c, h * y, h * .03, w, 'rgba(244,228,184,.6)', h * .03, 3); },
+  tk(c, w, h) { R(c, 0, 0, w, h, 0, '#1f8a9a'); R(c, 0, h * .82, w, h * .18, 0, '#2a4a8a'); c.fillStyle = '#f2ead2'; c.beginPath(); c.ellipse(w / 2, h * .5, h * .22, h * .26, 0, Math.PI, 0); c.fill(); R(c, w / 2 - h * .26, h * .5, h * .52, h * .2, 0, '#f2ead2'); R(c, w / 2 - h * .02, h * .14, h * .04, h * .1, 0, '#e9c33a'); for (const x of [.18, .82]) R(c, w * x - h * .04, h * .2, h * .08, h * .6, 0, '#e9c33a'); },
+  pe(c, w, h) { R(c, 0, 0, w, h, 0, '#3a6a4a'); c.strokeStyle = '#d8a03a'; c.lineWidth = h * .06; c.strokeRect(h * .1, h * .1, w - h * .2, h * .8); for (let i = 0; i < 5; i++) { const a = i * TAU / 5 - Math.PI / 2; CI(c, w / 2 + Math.cos(a) * h * .11, h / 2 + Math.sin(a) * h * .11, h * .09, '#a8324a'); } CI(c, w / 2, h / 2, h * .07, '#e9c33a'); },
+  ar(c, w, h) { R(c, 0, 0, w, h, 0, '#f8eed4'); c.fillStyle = '#c89a50'; c.beginPath(); c.moveTo(0, h); c.quadraticCurveTo(w * .25, h * .5, w * .55, h * .75); c.quadraticCurveTo(w * .8, h * .55, w, h * .7); c.lineTo(w, h); c.fill(); camel(c, w * .5, h * .42, h * .045, '#6a3a1f'); star(c, w * .82, h * .2, h * .08, '#c89a50'); },
+  mn(c, w, h) { R(c, 0, 0, w, h, 0, '#4a8ad8'); R(c, 0, h * .74, w, h * .26, 0, '#5f9a4a'); R(c, w / 2 - h * .24, h * .5, h * .48, h * .24, 0, '#f4f1e8'); c.fillStyle = '#f4f1e8'; c.beginPath(); c.moveTo(w / 2 - h * .27, h * .5); c.quadraticCurveTo(w / 2, h * .2, w / 2 + h * .27, h * .5); c.fill(); R(c, w / 2 - h * .05, h * .58, h * .1, h * .16, 0, '#c8402a'); },
+  sb(c, w, h) { R(c, 0, 0, w, h, 0, '#e8eef0'); R(c, 0, h * .3, w, h * .7, 0, '#24503a'); R(c, 0, h * .76, w, h * .24, 0, '#3a6a9a'); for (const x of [.15, .32, .5, .68, .85]) pine(c, w * x, h * .76, h * .42, '#163a28'); },
+  hi(c, w, h) { R(c, 0, 0, w, h, 0, '#7a2a5a'); CI(c, w / 2, h * .36, h * .17, '#f2d27a'); for (const y of [.62, .74, .86]) wave(c, h * y, h * .035, w, '#f2d27a', h * .05, 3); },
+  dr(c, w, h) { R(c, 0, 0, w, h, 0, '#2f7a3a'); PL(c, [[0, h], [0, h * .7], [w, h * .2], [w, h * .5]], '#f2c230'); c.strokeStyle = '#a83a1f'; c.lineWidth = h * .05; c.beginPath(); c.moveTo(w * .3, h * .9); c.quadraticCurveTo(w * .33, h * .5, w * .38, h * .22); c.stroke(); for (const a of [-2.7, -2.1, -1.3, -.6]) LN(c, [[w * .38, h * .22, w * .38 + Math.cos(a) * h * .26, h * .22 + Math.sin(a) * h * .14 + h * .1]], '#a83a1f', h * .045); },
+  cy(c, w, h) { R(c, 0, 0, w, h, 0, '#2f6a5a'); for (const [a, s] of [[0, 1], [-.6, .85], [.6, .85], [-1.15, .7], [1.15, .7]]) { c.save(); c.translate(w / 2, h * .7); c.rotate(a); c.fillStyle = '#d86a8a'; c.beginPath(); c.ellipse(0, -h * .2 * s, h * .08, h * .2 * s, 0, 0, TAU); c.fill(); c.restore(); } R(c, 0, h * .78, w, h * .22, 0, '#f8f0e0'); },
+  tb(c, w, h) { R(c, 0, 0, w, h, 0, '#4a5a7a'); PL(c, [[0, h], [w * .25, h * .42], [w * .42, h * .62], [w * .62, h * .28], [w, h], [w, h]], '#f4f6f8'); CI(c, w * .8, h * .22, h * .1, '#d8a83a'); R(c, 0, h * .9, w, h * .1, 0, '#d8a83a'); },
+  th(c, w, h) { R(c, 0, 0, w, h, 0, '#6a1f2a'); PL(c, [[w / 2, h * .1], [w / 2 + h * .16, h * .82], [w / 2 - h * .16, h * .82]], '#c8a020'); for (const y of [.4, .55, .7]) LN(c, [[w / 2 - h * .12, h * y, w / 2 + h * .12, h * y]], '#6a1f2a', h * .025); R(c, w / 2 - h * .28, h * .82, h * .56, h * .06, 0, '#c8a020'); },
+  vn(c, w, h) { R(c, 0, 0, w, h, 0, '#2a7a6a'); for (const [x, hh] of [[.25, .5], [.45, .62], [.68, .45]]) { c.fillStyle = '#f0e8d0'; c.beginPath(); c.ellipse(w * x, h * .7, h * .09, h * hh * .7, 0, Math.PI, 0); c.fill(); } R(c, 0, h * .7, w, h * .3, 0, '#4a5a3a'); wave(c, h * .82, h * .03, w, '#f0e8d0', h * .04, 3); },
+  id(c, w, h) { R(c, 0, 0, w, h, 0, '#1f6a8a'); for (const [x, y, rx] of [[.2, .62, .1], [.42, .5, .12], [.66, .64, .09], [.84, .46, .07]]) { c.fillStyle = '#f2c230'; c.beginPath(); c.ellipse(w * x, h * y, w * rx, h * .07, 0, 0, TAU); c.fill(); CI(c, w * x, h * y - h * .04, h * .05, '#2f7a45'); } R(c, 0, 0, w, h * .1, 0, '#f2c230'); R(c, 0, h * .9, w, h * .1, 0, '#f2c230'); },
+  ch(c, w, h) { R(c, 0, 0, w, h, 0, '#2a3a5a'); PL(c, [[0, h * .62], [w, h * .18], [w, h * .38], [0, h * .82]], '#e8d8a8'); CI(c, w * .28, h * .3, h * .17, '#4a8a6a'); CI(c, w * .28, h * .3, h * .06, '#2a3a5a'); },
+  gk(c, w, h) { R(c, 0, 0, w, h, 0, '#5a3a7a'); PL(c, [[0, h * .8], [w * .2, h * .45], [w * .35, h * .62], [w * .55, h * .35], [w * .75, h * .58], [w, h * .4], [w, h * .8]], '#f4f0e8'); R(c, 0, h * .8, w, h * .2, 0, '#3a8a8a'); c.fillStyle = '#f4f0e8'; c.beginPath(); c.arc(w * .78, h * .2, h * .1, Math.PI * .3, Math.PI * 1.7); c.fill(); },
+  km(c, w, h) { R(c, 0, 0, w, h, 0, '#5a4a3a'); PL(c, [[w * .2, h * .8], [w * .44, h * .32], [w * .56, h * .32], [w * .8, h * .8]], '#e8f0f4'); for (let k = 0; k < 3; k++) CI(c, w * .5 + k * h * .06, h * (.24 - k * .07), h * (.06 + k * .02), 'rgba(232,240,244,.8)'); R(c, 0, h * .8, w, h * .2, 0, '#4a8aa0'); },
+  ea(c, w, h) { R(c, 0, 0, w, h, 0, '#2a5a9a'); CI(c, w * .75, h * .28, h * .12, '#e8e4d8'); hills(c, w, h, h * .62, h * .16, '#7a9ac0', 1); hills(c, w, h, h * .74, h * .12, '#4a6a8a', 3); R(c, 0, h * .84, w, h * .16, 0, '#3a6a3a'); },
+  nz(c, w, h) { R(c, 0, 0, w, h, 0, '#1f3a2a'); PL(c, [[w * .1, h * .7], [w * .38, h * .2], [w * .52, h * .42], [w * .66, h * .26], [w * .9, h * .7]], '#f4f4f0'); R(c, 0, h * .7, w, h * .3, 0, '#3a8ab0'); wave(c, h * .82, h * .03, w, '#c8e0e8', h * .04, 3); },
+  na(c, w, h) { R(c, 0, 0, w, h, 0, '#a83a1f'); R(c, 0, h * .55, w, h * .45, 0, '#f2d8a8'); CI(c, w * .25, h * .3, h * .13, '#f2d8a8'); c.strokeStyle = '#2f6a5a'; c.lineWidth = h * .1; c.beginPath(); c.moveTo(0, h * .7); c.bezierCurveTo(w * .3, h * .55, w * .5, h * .95, w, h * .75); c.stroke(); },
+});
 function drawFlag(c, key, w, h) {
   if (key && key.startsWith('l_') && key !== 'l_de' && key !== 'l_it') return realFlag(c, key.slice(2), w, h);
   if (FICT_FLAGS[key]) return FICT_FLAGS[key](c, w, h);
@@ -1713,7 +1934,10 @@ const REGIONS = [
 const AFRICA = ['af_coast', 'af_dunes', 'af_river', 'af_sahel', 'af_jungle', 'africa', 'af_cape'];
 // v1.8: Europe, the second continent on the world map, ordered by price
 const EUROPE = ['uk', 'lace', 'netherlands', 'france', 'germany', 'celtic', 'spain', 'italy', 'greece', 'austria', 'poland', 'lithuania', 'balkans', 'finland', 'ukraine', 'scandinavia', 'georgia', 'iceland', 'russia'];
-const FIRST_REGION = AFRICA[0], playable = id => AFRICA.includes(id) || EUROPE.includes(id);
+// v1.10: Asia and Oceania, ordered by price (the Lagoon Isles are the secret last region of Oceania)
+const ASIA = ['ottoman', 'as_arabia', 'as_persia', 'as_turkestan', 'as_steppe', 'as_hindustan', 'as_spice', 'as_lotus', 'as_spires', 'as_coast', 'as_isles', 'as_jade', 'as_mornings', 'japan', 'as_mongolia', 'as_snows', 'as_siberia', 'as_kamchatka'];
+const OCEANIA = ['oc_west', 'oc_east', 'oc_north', 'oc_nz', 'oc_pacific'];
+const FIRST_REGION = AFRICA[0], playable = id => AFRICA.includes(id) || EUROPE.includes(id) || ASIA.includes(id) || OCEANIA.includes(id);
 const REGION_BY_ID = Object.fromEntries(REGIONS.map(r => [r.id, r]));
 const hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
 REGIONS.forEach(r => { r.skyTop = r.sky.map(s => hex(s[0])); r.skyBot = r.sky.map(s => hex(s[1])); });
@@ -1949,6 +2173,333 @@ const VOICES = {   // wave(s), attack, decay(s), sustain?, cutoff, tremolo
 };
 const DRUMS = { march: { k: [0, 4], s: [2, 6, 7] }, jig: { k: [0, 3], h: [2, 5] }, tamb: { h: [0, 1, 2, 3, 4, 5], k: [0, 3] }, bells: { h: [0, 2, 4, 6] }, hand: { k: [0, 3], s: [6], h: [2, 5] }, shuffle: { k: [0, 4], h: [2, 3, 6, 7], s: [4] }, djembe: { k: [0, 3, 6], s: [2, 5], h: [1, 4, 7] }, taiko: { k: [0, 5] }, toll: { k: [0] } };
 Object.values(TRACKS).forEach(t => { t.steps = t.mel.replace(/\|/g, ' ').trim().split(/\s+/); });
+
+// =====================================================================
+//  v1.10: ASIA AND OCEANIA. Landscapes, obstacles, weather, music and regions.
+//  All places are invented; the landscapes only borrow the feel of each part of the world.
+// =====================================================================
+function horse(c, x, y, s, col = '#6a4426') {   // a horse grazing or standing, mane and tail blown by the wind
+  c.fillStyle = col; c.beginPath(); c.ellipse(x, y - 9 * s, 8 * s, 3.6 * s, 0, 0, TAU); c.fill(); LN(c, [[x + 6 * s, y - 10 * s, x + 10 * s, y - 16 * s]], col, 3 * s);
+  c.beginPath(); c.ellipse(x + 11.5 * s, y - 16 * s, 3 * s, 1.6 * s, .5, 0, TAU); c.fill();
+  LN(c, [[x - 6 * s, y - 7 * s, x - 7 * s, y], [x - 3 * s, y - 7 * s, x - 2 * s, y], [x + 4 * s, y - 7 * s, x + 3 * s, y], [x + 6.5 * s, y - 7 * s, x + 7.5 * s, y]], col, 1.3 * s);
+  LN(c, [[x - 8 * s, y - 10 * s, x - 13 * s, y - 7 * s], [x + 8 * s, y - 15 * s, x + 4 * s, y - 13 * s]], '#2a1a10', 1.4 * s);
+}
+function yurt(c, x, base, s) {
+  R(c, x - 14 * s, base - 10 * s, 28 * s, 10 * s, 1, '#f4f0e4'); c.fillStyle = '#e8e0cc'; c.beginPath(); c.moveTo(x - 15 * s, base - 10 * s); c.quadraticCurveTo(x, base - 22 * s, x + 15 * s, base - 10 * s); c.fill();
+  R(c, x - 3 * s, base - 8 * s, 6 * s, 8 * s, 0, '#b8402a'); LN(c, [[x - 14 * s, base - 6 * s, x + 14 * s, base - 6 * s]], '#4a6ab8', 1.2 * s);
+}
+function onion(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.moveTo(x - r, y); c.bezierCurveTo(x - r * 1.3, y - r * 1.2, x - r * .2, y - r * 1.4, x, y - r * 2.1); c.bezierCurveTo(x + r * .2, y - r * 1.4, x + r * 1.3, y - r * 1.2, x + r, y); c.fill(); }
+function stupa(c, x, base, s) {   // a white bell-shaped shrine with a gold spire
+  R(c, x - 22 * s, base - 6 * s, 44 * s, 6 * s, 0, '#e8e4d8'); c.fillStyle = '#f8f6f0'; c.beginPath(); c.ellipse(x, base - 6 * s, 18 * s, 20 * s, 0, Math.PI, 0); c.fill();
+  R(c, x - 5 * s, base - 30 * s, 10 * s, 5 * s, 0, '#f0ece0'); PL(c, [[x - 3 * s, base - 30 * s], [x, base - 46 * s], [x + 3 * s, base - 30 * s]], '#d8a83a');
+}
+function pagoda(c, x, base, s, wall = '#b8322a', roof = '#2f5a4a') {   // tiers with upturned eaves
+  for (let k = 0; k < 4; k++) { const y = base - k * 13 * s, wd = (16 - k * 2.6) * s; R(c, x - wd * .6, y - 10 * s, wd * 1.2, 10 * s, 0, wall); c.fillStyle = roof; c.beginPath(); c.moveTo(x - wd - 4 * s, y - 13 * s); c.quadraticCurveTo(x, y - 9 * s, x + wd + 4 * s, y - 13 * s); c.lineTo(x + wd * .7, y - 9 * s); c.lineTo(x - wd * .7, y - 9 * s); c.fill(); }
+  LN(c, [[x, base - 52 * s, x, base - 62 * s]], '#d8a83a', 1.4 * s);
+}
+function eaveRoof(c, x, y, wd, hg, col) { c.fillStyle = col; c.beginPath(); c.moveTo(x - wd - 6, y - 4); c.quadraticCurveTo(x - wd * .6, y, x - wd * .5, y - hg); c.lineTo(x + wd * .5, y - hg); c.quadraticCurveTo(x + wd * .6, y, x + wd + 6, y - 4); c.lineTo(x + wd, y); c.lineTo(x - wd, y); c.fill(); }
+function gumTree(c, x, base, s) { LN(c, [[x, base, x + 2 * s, base - 30 * s], [x + 2 * s, base - 22 * s, x - 8 * s, base - 34 * s]], '#e8e2d4', 2.6 * s); for (const [dx, dy, r] of [[-8, -38, 9], [4, -36, 10], [-2, -44, 8], [10, -42, 7]]) CI(c, x + dx * s, base + dy * s, r * s, '#6a8a7a'); }
+function karst(c, x, base, wd, hg, col, top = '#4f7a4a') { c.fillStyle = col; c.beginPath(); c.moveTo(x - wd, base); c.bezierCurveTo(x - wd * 1.1, base - hg * .7, x - wd * .7, base - hg, x, base - hg); c.bezierCurveTo(x + wd * .7, base - hg, x + wd * 1.1, base - hg * .6, x + wd, base); c.fill(); c.fillStyle = top; c.beginPath(); c.ellipse(x, base - hg + 4, wd * .7, 5, 0, 0, TAU); c.fill(); }
+function palmRow(c, xs, base, hg) { xs.forEach((x, i) => palm(c, x, base, hg * (.8 + (i % 3) * .12), i % 2 ? 7 : -5)); }
+function terraces(c, x0, x1, base, n, col) { for (let k = 0; k < n; k++) { const y = base - k * 6, a = x0 + k * 8, b = x1 - k * 8; c.fillStyle = k % 2 ? col : SHADE(col, .12); c.beginPath(); c.moveTo(a, y); c.quadraticCurveTo((a + b) / 2, y - 5, b, y); c.lineTo(b, y + 6); c.lineTo(a, y + 6); c.fill(); } }
+function prayerFlags(c, x0, y0, x1, y1) { c.strokeStyle = 'rgba(80,60,40,.6)'; c.lineWidth = .8; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2, Math.max(y0, y1) + 8, x1, y1); c.stroke(); const cols = ['#2a6ab8', '#f4f4f0', '#c8322a', '#3a8a4a', '#e8c02a']; for (let i = 1; i < 12; i++) { const t = i / 12, x = x0 + (x1 - x0) * t, y = (1 - t) * (1 - t) * y0 + 2 * t * (1 - t) * (Math.max(y0, y1) + 8) + t * t * y1; R(c, x - 1.5, y, 3, 4, 0, cols[i % 5]); } }
+
+Object.assign(SCENES, {
+  as_steppe(c, w, h) {
+    skyGrad(c, w, h, '#5f9ad0', '#eee6c8'); skyPuff(c, 90, 30, 10, '#fff'); skyPuff(c, 300, 22, 8, '#fff');
+    hills(c, w, h, 104, 10, '#b8a878', 2); hills(c, w, h, 118, 6, '#c8b070', 5); c.fillStyle = '#d0b468'; c.fillRect(0, 124, w, 26);
+    const g = []; for (let x = 4; x < w; x += 7) g.push([x, 128 + (x % 5) * 2, x - 6, 122 + (x % 5) * 2]); LN(c, g, 'rgba(150,120,50,.55)', 1);
+    for (const [x, s] of [[150, 1], [176, .9], [202, 1.05], [360, .8], [384, .85]]) horse(c, x, 128, s, x % 3 ? '#6a4426' : '#3a2a20');
+    yurt(c, 70, 125, 1); yurt(c, 100, 126, .7); LN(c, [[260, 126, 260, 96]], '#5a4030', 1.4); PL(c, [[260, 96], [244, 100], [260, 104]], '#c8402a');
+  },
+  as_turkestan(c, w, h) {
+    skyGrad(c, w, h, '#5fa8e0', '#f4ead0'); skyPuff(c, 360, 26, 9, '#fff');
+    PL(c, [[0, 110], [60, 70], [120, 96], [200, 58], [280, 92], [360, 64], [440, 100], [440, 114], [0, 114]], '#a8a4b0');
+    for (const [x, y] of [[60, 70], [200, 58], [360, 64]]) PL(c, [[x - 12, y + 10], [x, y], [x + 12, y + 10]], '#f4f6f8');
+    hills(c, w, h, 118, 6, '#c8b088', 3); c.fillStyle = '#c8a878'; c.fillRect(0, 122, w, 28);
+    for (const x of [30, 46, 330, 346, 410]) { c.fillStyle = '#4f7a3a'; c.beginPath(); c.ellipse(x, 104, 5, 22, 0, 0, TAU); c.fill(); }
+    R(c, 140, 94, 140, 30, 0, '#d8c098'); R(c, 186, 76, 48, 48, 0, '#d0b488'); c.fillStyle = '#2a6a8a'; c.beginPath(); c.moveTo(198, 124); c.lineTo(198, 96); c.quadraticCurveTo(210, 82, 222, 96); c.lineTo(222, 124); c.fill();
+    R(c, 186, 76, 48, 6, 0, '#2aa0b8'); for (const [x, r] of [[160, 15], [258, 15]]) { c.fillStyle = '#2aa0b8'; c.beginPath(); c.ellipse(x, 94, r, r * 1.2, 0, Math.PI, 0); c.fill(); LN(c, [[x, 76, x, 94], [x - 8, 80, x - 10, 94], [x + 8, 80, x + 10, 94]], 'rgba(20,80,100,.4)', 1); }
+    for (const x of [134, 280]) { R(c, x, 56, 9, 68, 1, '#c8a070'); for (const y of [66, 84, 102]) R(c, x, y, 9, 3, 0, '#2a8aa8'); R(c, x - 2, 54, 13, 4, 1, '#d8b888'); }
+  },
+  as_persia(c, w, h) {
+    skyGrad(c, w, h, '#6aa8d8', '#f2e4c4'); skySun(c, 380, 34, 14, '#fff6d8');
+    PL(c, [[0, 108], [80, 62], [150, 92], [230, 54], [320, 96], [440, 72], [440, 114], [0, 114]], '#b89a7a'); for (const [x, y] of [[80, 62], [230, 54]]) PL(c, [[x - 14, y + 10], [x, y], [x + 14, y + 10]], '#f4f0e8');
+    hills(c, w, h, 118, 5, '#c8ac80', 2); c.fillStyle = '#c8a87a'; c.fillRect(0, 122, w, 28);
+    for (const [x, wd] of [[30, 34], [76, 40], [380, 44]]) { R(c, x, 104, wd, 20, 0, '#d8bc90'); R(c, x + wd - 12, 82, 9, 24, 0, '#c8a878'); for (let k = 0; k < 3; k++) R(c, x + wd - 11 + k * 3, 84, 1.4, 10, 0, '#4a3420'); }
+    R(c, 170, 128, 120, 5, 1, '#4a9ac8'); for (let x = 166; x <= 296; x += 26) cypress(c, x, 128, 30);
+    R(c, 200, 96, 62, 30, 0, '#ece0c4'); c.fillStyle = '#2a5a9a'; c.beginPath(); c.moveTo(220, 126); c.lineTo(220, 106); c.quadraticCurveTo(231, 92, 242, 106); c.lineTo(242, 126); c.fill(); c.fillStyle = '#3aa0b0'; c.beginPath(); c.ellipse(231, 96, 18, 16, 0, Math.PI, 0); c.fill();
+  },
+  as_arabia(c, w, h) {
+    skyGrad(c, w, h, '#6ab0e0', '#fbe8c0'); skySun(c, 380, 34, 16, '#fff4d0');
+    dune(c, w, h, 108, 26, '#e8bc7a', 1); dune(c, w, h, 122, 18, '#dca866', 3); dune(c, w, h, 138, 12, '#c8904e', 5);
+    c.fillStyle = '#5a9ab8'; c.beginPath(); c.ellipse(320, 132, 26, 4, 0, 0, TAU); c.fill(); palmRow(c, [296, 312, 334, 350], 132, 30);
+    R(c, 40, 100, 50, 26, 0, '#c89a60'); for (const x of [36, 84]) R(c, x, 90, 12, 36, 0, '#b88a50'); for (let x = 40; x < 90; x += 8) PL(c, [[x, 100], [x + 4, 96], [x + 8, 100]], '#f4ead8'); R(c, 60, 112, 8, 14, 0, '#4a3020');
+    for (const [x, s] of [[150, 1], [174, .95], [198, 1], [222, .9]]) camel(c, x, 118, s, '#7a5030');
+  },
+  as_mongolia(c, w, h) {
+    skyGrad(c, w, h, '#3a86d8', '#d8ecf6'); skyPuff(c, 70, 28, 12, '#fff'); skyPuff(c, 250, 20, 9, '#fff'); skyPuff(c, 390, 34, 10, '#fff');
+    PL(c, [[0, 104], [90, 80], [170, 98], [260, 74], [360, 96], [440, 84], [440, 112], [0, 112]], '#a8988a');
+    hills(c, w, h, 112, 12, '#8ab060', 2); hills(c, w, h, 122, 8, '#7aa050', 4); c.fillStyle = '#86aa58'; c.fillRect(0, 126, w, 24);
+    yurt(c, 250, 126, 1); yurt(c, 284, 127, .8); for (const [x, s] of [[100, .9], [126, 1], [150, .85], [70, .8]]) horse(c, x, 132, s, x % 4 ? '#8a5a30' : '#e8e0d0');
+    for (let k = 0; k < 4; k++) CI(c, 380, 128 - k * 5, 8 - k * 1.5, '#8a8478'); LN(c, [[380, 112, 380, 96]], '#5a4030', 1.4); PL(c, [[380, 98], [394, 102], [380, 104]], '#4a8ad8');
+  },
+  as_siberia(c, w, h) {
+    skyGrad(c, w, h, '#86aed8', '#eef2f4'); skyPuff(c, 120, 26, 10, '#fff');
+    PL(c, [[0, 100], [70, 74], [140, 92], [230, 70], [330, 90], [440, 76], [440, 104], [0, 104]], '#7a8aa0'); for (const [x, y] of [[70, 74], [230, 70], [440, 76]]) PL(c, [[x - 16, y + 10], [x, y], [x + 16, y + 10]], '#f4f6f8');
+    c.fillStyle = '#5a8ab8'; c.fillRect(0, 104, w, 22); for (let i = 0; i < 14; i++) { const x = (i * 67) % w, y = 108 + (i * 13) % 14; PL(c, [[x, y], [x + 14, y - 2], [x + 18, y + 3], [x + 4, y + 4]], 'rgba(220,236,246,.75)'); }
+    c.fillStyle = '#eef3f7'; c.fillRect(0, 124, w, 26); for (let x = 0; x < w; x += 13) pine(c, x + (x % 3) * 3, 130 + (x % 4) * 3, 26 + (x % 5) * 4, x % 2 ? '#1f3a2c' : '#2a4a36');
+    R(c, 300, 112, 26, 14, 0, '#6a4a30'); PL(c, [[296, 112], [313, 102], [330, 112]], '#f4f6f8');
+  },
+  as_hindustan(c, w, h) {
+    skyGrad(c, w, h, '#e8b878', '#f8e8c8'); skySun(c, 90, 40, 18, '#fff0c8');
+    hills(c, w, h, 108, 6, '#b8a878', 2); c.fillStyle = '#8a9a4a'; c.fillRect(0, 112, w, 38); c.fillStyle = '#7aa0a8'; c.fillRect(0, 130, w, 9); LN(c, [[30, 134, 60, 134], [200, 136, 240, 136]], 'rgba(255,255,255,.4)', 1);
+    R(c, 210, 88, 120, 30, 0, '#c8683a'); R(c, 250, 70, 40, 48, 0, '#d8805a'); onion(c, 270, 70, 16, '#f6f2ea'); for (const x of [222, 318]) { R(c, x - 6, 76, 12, 12, 0, '#d8805a'); onion(c, x, 76, 7, '#f6f2ea'); }
+    for (let x = 216; x < 330; x += 14) { c.fillStyle = '#5a2a1a'; c.beginPath(); c.moveTo(x, 118); c.lineTo(x, 104); c.arc(x + 4, 104, 4, Math.PI, 0); c.lineTo(x + 8, 118); c.fill(); }
+    for (let k = 0; k < 4; k++) R(c, 214 + k * 30, 118, 24, 3, 0, '#e8d8b8');
+    for (const x of [40, 70, 130, 380, 410]) { CI(c, x, 104, 12, '#3f6a2a'); CI(c, x + 6, 100, 8, '#4f7a34'); LN(c, [[x, 104, x, 116]], '#4a3020', 3); }
+  },
+  as_spice(c, w, h) {
+    skyGrad(c, w, h, '#5ab0d0', '#eaf4d8'); skyPuff(c, 140, 28, 11, '#fff');
+    hills(c, w, h, 96, 18, '#4f8a4a', 2); for (let y = 100; y < 118; y += 5) for (let x = (y % 10) * 2; x < w; x += 9) CI(c, x, y, 1.8, '#3f7a3a');   // rows of tea bushes
+    hills(c, w, h, 116, 8, '#3f7a3a', 5); c.fillStyle = '#3a8a8a'; c.fillRect(0, 124, w, 26); LN(c, [[40, 132, 90, 132], [200, 140, 260, 140]], 'rgba(255,255,255,.35)', 1);
+    for (let k = 0; k < 6; k++) { const wd = 30 - k * 4, y = 122 - k * 9; R(c, 320 - wd, y - 9, wd * 2, 9, 0, ['#d8a040', '#c8603a', '#4f8ab8', '#d8a040', '#5f9a4a', '#c8603a'][k]); for (let x = 320 - wd + 3; x < 320 + wd - 2; x += 5) CI(c, x, y - 5, 1.2, 'rgba(255,255,255,.6)'); }
+    R(c, 306, 60, 28, 6, 3, '#d8a040'); for (const x of [310, 320, 330]) CI(c, x, 59, 2.2, '#e9c33a');
+    palmRow(c, [30, 60, 96, 150, 190, 400], 126, 40); PL(c, [[120, 136], [170, 136], [164, 141], [126, 141]], '#5a3a20');
+  },
+  as_lotus(c, w, h) {
+    skyGrad(c, w, h, '#6ab8d8', '#eef4dc'); skyPuff(c, 330, 26, 10, '#fff');
+    PL(c, [[60, 112], [70, 60], [86, 52], [130, 52], [142, 64], [150, 112]], '#8a7a6a'); c.fillStyle = '#4f8a4a'; c.beginPath(); c.ellipse(108, 54, 26, 5, 0, 0, TAU); c.fill();
+    hills(c, w, h, 110, 14, '#5f9a4a', 3); hills(c, w, h, 122, 6, '#4f8a3e', 6); c.fillStyle = '#5a9a4a'; c.fillRect(0, 126, w, 24);
+    stupa(c, 240, 124, 1.15); stupa(c, 300, 125, .7);
+    c.fillStyle = '#4a8aa8'; c.beginPath(); c.ellipse(380, 136, 40, 6, 0, 0, TAU); c.fill(); for (const x of [356, 370, 388, 404]) { CI(c, x, 136, 2.6, '#3f7a3a'); CI(c, x + 2, 133, 2, '#e88aa8'); }
+    for (const x of [190, 206]) { R(c, x - 2, 120, 4, 8, 1, '#e88a2a'); CI(c, x, 118, 2, '#6a4426'); }
+    palmRow(c, [20, 170, 420], 126, 36);
+  },
+  as_snows(c, w, h) {
+    skyGrad(c, w, h, '#2a6ac0', '#d8e8f4');
+    for (const [x, wd, hg] of [[80, 190, 100], [250, 230, 124], [400, 180, 92]]) { PL(c, [[x - wd / 2, 118], [x, 118 - hg], [x + wd / 2, 118]], '#8a94a4'); PL(c, [[x, 118 - hg], [x + wd / 2, 118], [x + wd * .08, 118]], 'rgba(30,40,60,.2)'); PL(c, [[x - wd * .26, 118 - hg * .55], [x, 118 - hg], [x + wd * .28, 118 - hg * .52], [x + wd * .08, 118 - hg * .62], [x - wd * .08, 118 - hg * .5]], '#f6f8fa'); }
+    hills(c, w, h, 122, 6, '#a8987a', 2); c.fillStyle = '#b8a888'; c.fillRect(0, 126, w, 24);
+    PL(c, [[300, 126], [306, 104], [360, 100], [370, 126]], '#7a6a5a'); for (let k = 0; k < 3; k++) { const y = 104 - k * 11, a = 312 + k * 6, b = 356 - k * 6; R(c, a, y - 11, b - a, 11, 0, '#f6f2e8'); R(c, a, y - 11, b - a, 3, 0, '#7a2a2a'); for (let x = a + 4; x < b - 4; x += 8) R(c, x, y - 7, 3, 4, 0, '#2a2a2a'); }
+    R(c, 330, 66, 8, 4, 0, '#d8a83a'); prayerFlags(c, 140, 112, 230, 104); LN(c, [[140, 126, 140, 110], [230, 126, 230, 102]], '#5a4030', 1.2);
+  },
+  as_spires(c, w, h) {
+    skyGrad(c, w, h, '#5aaee0', '#f6ecd0'); skyPuff(c, 90, 30, 10, '#fff');
+    hills(c, w, h, 108, 10, '#6a9a4a', 2); c.fillStyle = '#6a9a3a'; c.fillRect(0, 116, w, 34); c.fillStyle = '#9a7a4a'; c.fillRect(0, 128, w, 10);
+    PL(c, [[60, 134], [130, 134], [122, 137], [66, 137]], '#4a2a1a'); LN(c, [[62, 133, 54, 128]], '#4a2a1a', 1.6);
+    for (const [x, hg] of [[250, 76], [290, 56], [212, 50]]) { PL(c, [[x - 12, 118], [x - 7, 118 - hg * .6], [x - 2, 118 - hg], [x + 2, 118 - hg], [x + 7, 118 - hg * .6], [x + 12, 118]], '#d8a830'); for (let y = 112; y > 118 - hg * .6; y -= 7) LN(c, [[x - 9, y, x + 9, y]], 'rgba(120,80,20,.4)', 1); }
+    R(c, 320, 100, 70, 18, 0, '#f4ecd8'); eaveRoof(c, 355, 100, 38, 14, '#c8622a'); eaveRoof(c, 355, 88, 26, 10, '#2f7a4a'); LN(c, [[316, 96, 312, 88], [394, 96, 398, 88]], '#d8a830', 1.6);
+    palmRow(c, [24, 160, 410, 430], 118, 38);
+  },
+  as_coast(c, w, h) {
+    skyGrad(c, w, h, '#8ab8c8', '#e8eee6'); skyPuff(c, 300, 22, 10, 'rgba(255,255,255,.8)');
+    PL(c, [[0, 96], [80, 70], [150, 88], [220, 74], [300, 92], [440, 80], [440, 106], [0, 106]], '#9aaeac');
+    c.fillStyle = '#4a8a8a'; c.fillRect(0, 104, w, 46); for (let i = 0; i < 20; i++) { const x = (i * 53) % w, y = 112 + (i * 17) % 34; LN(c, [[x, y, x + 10, y]], 'rgba(255,255,255,.3)', 1); }
+    for (const [x, wd, hg, col] of [[150, 14, 46, '#8a9a8a'], [190, 10, 34, '#9aaa9a'], [240, 18, 60, '#7a8a7a'], [290, 12, 40, '#8a9a8a'], [340, 16, 52, '#7a8a7a']]) karst(c, x, 116, wd, hg, col);
+    terraces(c, -10, 110, 128, 5, '#6a9a4a');
+    for (const x of [200, 380]) { PL(c, [[x - 12, 124], [x + 12, 124], [x + 8, 128], [x - 8, 128]], '#4a2a1a'); PL(c, [[x - 2, 122], [x - 2, 104], [x + 10, 108], [x + 9, 120]], '#b8582a'); for (let y = 108; y < 120; y += 4) LN(c, [[x - 2, y, x + 9, y + 1]], 'rgba(60,20,10,.5)', .8); }
+  },
+  as_isles(c, w, h) {
+    skyGrad(c, w, h, '#5ab4d8', '#eef4dc');
+    PL(c, [[180, 112], [244, 44], [262, 44], [330, 112]], '#6a7a6a'); PL(c, [[244, 44], [262, 44], [270, 54], [236, 54]], '#4a5a4a'); for (let k = 0; k < 5; k++) puff(c, 254 + k * 8, 38 - k * 7, 6 + k * 2, `rgba(220,224,220,${.8 - k * .12})`);
+    c.fillStyle = '#3a9ab8'; c.fillRect(330, 112, 110, 38); hills(c, w, h, 116, 10, '#4f8a3a', 2);
+    terraces(c, 60, 220, 132, 5, '#6aaa4a'); c.fillStyle = '#4f8a3a'; c.fillRect(0, 136, w, 14);
+    for (const x of [40, 120]) { R(c, x - 3, 104, 6, 30, 0, '#5a3a20'); for (let k = 0; k < 4; k++) { const wd = 18 - k * 4, y = 108 - k * 7; PL(c, [[x - wd, y], [x + wd, y], [x + wd * .6, y - 6], [x - wd * .6, y - 6]], '#2a2622'); } }
+    palmRow(c, [350, 380, 410], 136, 34);
+  },
+  as_jade(c, w, h) {
+    skyGrad(c, w, h, '#a8c0c8', '#eef0e6');
+    for (const [x, wd, hg, col] of [[40, 22, 70, '#a8b8b0'], [90, 18, 54, '#b4c2b8'], [150, 26, 84, '#98aaa0'], [330, 22, 76, '#a0b2a8'], [390, 18, 58, '#b0beb4'], [430, 24, 70, '#98aaa0']]) karst(c, x, 118, wd, hg, col, '#7a9a7a');
+    c.save(); c.globalAlpha = .6; for (let i = 0; i < 6; i++) puff(c, 30 + i * 80, 104, 14, '#f4f6f2'); c.restore();
+    hills(c, w, h, 124, 6, '#6a8a5a', 4); c.fillStyle = '#7aa0a0'; c.fillRect(0, 132, w, 18); LN(c, [[60, 140, 100, 140]], 'rgba(255,255,255,.4)', 1);
+    pagoda(c, 240, 126, 1); c.strokeStyle = '#b8322a'; c.lineWidth = 2; c.beginPath(); c.arc(300, 140, 18, Math.PI, 0); c.stroke(); PL(c, [[180, 140], [206, 140], [202, 143], [184, 143]], '#4a3020');
+  },
+  as_mornings(c, w, h) {
+    skyGrad(c, w, h, '#7ab0d8', '#f2eee6'); skyPuff(c, 360, 26, 10, '#fff');
+    hills(c, w, h, 84, 20, '#8a9ab8', 1); hills(c, w, h, 98, 16, '#6a7e9a', 4); hills(c, w, h, 114, 10, '#5a7a5a', 6); c.fillStyle = '#6a8a4a'; c.fillRect(0, 124, w, 26);
+    R(c, 170, 118, 120, 8, 0, '#c8c0b0'); for (let x = 180; x < 290; x += 16) R(c, x, 100, 4, 18, 0, '#a8322a'); R(c, 176, 96, 108, 4, 0, '#3a8a6a'); eaveRoof(c, 230, 96, 60, 16, '#3a3a40');
+    for (const x of [60, 100, 360, 400]) { LN(c, [[x, 126, x + 4, 108], [x + 4, 108, x - 2, 96]], '#8a4a2a', 2.4); c.fillStyle = '#2f5a3a'; c.beginPath(); c.ellipse(x - 2, 94, 14, 4, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(x + 6, 104, 10, 3, 0, 0, TAU); c.fill(); }
+    for (const x of [140, 320]) { CI(c, x, 112, 8, '#f0c8d4'); LN(c, [[x, 112, x, 124]], '#5a3a2a', 1.6); }
+  },
+  as_kamchatka(c, w, h) {
+    skyGrad(c, w, h, '#8aa8c8', '#eef2f4');
+    for (const [x, wd, hg] of [[130, 170, 92], [300, 150, 76]]) { PL(c, [[x - wd / 2, 116], [x - 8, 116 - hg], [x + 8, 116 - hg], [x + wd / 2, 116]], '#5a5a64'); PL(c, [[x - wd * .22, 116 - hg * .55], [x - 8, 116 - hg], [x + 8, 116 - hg], [x + wd * .24, 116 - hg * .52], [x, 116 - hg * .62]], '#f4f6f8'); }
+    for (let k = 0; k < 5; k++) puff(c, 136 + k * 10, 18 - k * 3, 6 + k * 2, `rgba(230,232,236,${.8 - k * .13})`);
+    c.fillStyle = '#4a7a9a'; c.fillRect(360, 110, 80, 40); for (let i = 0; i < 6; i++) PL(c, [[364 + i * 13, 118 + (i % 2) * 8], [376 + i * 13, 116 + (i % 2) * 8], [374 + i * 13, 122 + (i % 2) * 8]], '#e8f2f8');
+    hills(c, w, h, 120, 6, '#a8a080', 3); c.fillStyle = '#e6eef4'; c.fillRect(0, 124, 360, 26); for (const [x, wd] of [[40, 30], [160, 40], [280, 26]]) { c.fillStyle = '#a89a78'; c.beginPath(); c.ellipse(x, 132, wd, 4, 0, 0, TAU); c.fill(); }
+    for (const x of [200, 222, 240]) { horse(c, x, 136, .7, '#6a5040'); LN(c, [[x + 8, 124, x + 6, 120], [x + 8, 124, x + 11, 120]], '#4a3a2a', 1); }
+  },
+  oc_east(c, w, h) {
+    skyGrad(c, w, h, '#7ab0e0', '#e8eef0'); skyPuff(c, 100, 26, 10, '#fff');
+    hills(c, w, h, 82, 14, '#8aa8c8', 1); hills(c, w, h, 96, 14, '#6a8ab0', 3); hills(c, w, h, 112, 10, '#5a7a8a', 5);
+    PL(c, [[250, 120], [256, 74], [268, 70], [272, 120]], '#c8a070'); PL(c, [[276, 120], [280, 80], [292, 78], [296, 120]], '#b89060'); PL(c, [[300, 120], [304, 88], [314, 86], [318, 120]], '#c8a070');
+    c.fillStyle = '#5a7a4a'; c.fillRect(0, 120, w, 30); for (const [x, s] of [[40, 1], [80, .8], [140, 1.1], [190, .9], [370, 1], [420, .8]]) gumTree(c, x, 128, s);
+  },
+  oc_north(c, w, h) {
+    skyGrad(c, w, h, '#5aa8d8', '#f4e8c8'); skyPuff(c, 380, 26, 12, '#fff');
+    PL(c, [[0, 112], [0, 70], [180, 66], [190, 112]], '#a8502a'); for (let y = 76; y < 110; y += 9) LN(c, [[0, y, 184, y - 2]], 'rgba(60,20,10,.25)', 1.2); R(c, 120, 66, 8, 50, 0, 'rgba(220,240,250,.85)'); puff(c, 124, 116, 8, 'rgba(255,255,255,.7)');
+    hills(c, w, h, 118, 6, '#7a8a3a', 3); c.fillStyle = '#7a8a3a'; c.fillRect(0, 120, w, 30); c.fillStyle = '#4a7a7a'; c.beginPath(); c.ellipse(300, 134, 70, 6, 0, 0, TAU); c.fill(); for (const x of [260, 280, 320, 344]) CI(c, x, 134, 2.4, '#5f9a4a');
+    for (const [x, hg] of [[210, 26], [228, 18], [400, 30]]) { c.fillStyle = '#a8603a'; c.beginPath(); c.moveTo(x - 7, 126); c.quadraticCurveTo(x - 6, 126 - hg, x, 126 - hg); c.quadraticCurveTo(x + 5, 126 - hg * .6, x + 7, 126); c.fill(); }
+    palmRow(c, [370, 430], 126, 30);
+  },
+  oc_nz(c, w, h) {
+    skyGrad(c, w, h, '#6aa8e0', '#e8f0f4'); skyPuff(c, 60, 30, 10, '#fff');
+    for (const [x, wd, hg] of [[90, 150, 84], [210, 140, 100], [330, 160, 90], [430, 120, 70]]) { PL(c, [[x - wd / 2, 112], [x, 112 - hg], [x + wd / 2, 112]], '#7a8a9a'); PL(c, [[x - wd * .2, 112 - hg * .6], [x, 112 - hg], [x + wd * .22, 112 - hg * .56], [x + wd * .05, 112 - hg * .66]], '#f6f8fa'); }
+    PL(c, [[196, 40], [226, 40], [234, 112], [190, 112]], 'rgba(200,230,244,.9)'); LN(c, [[204, 60, 214, 66], [200, 84, 220, 90]], 'rgba(90,150,190,.5)', 1.2);
+    c.fillStyle = '#5aa0c8'; c.fillRect(0, 112, w, 12); hills(c, w, h, 128, 8, '#6a9a4a', 2); c.fillStyle = '#5f9040'; c.fillRect(0, 132, w, 18);
+    for (let i = 0; i < 9; i++) { const x = 60 + i * 37 % 300, y = 136 + (i * 7) % 10; c.fillStyle = '#f4f2ea'; c.beginPath(); c.ellipse(x, y, 3, 2, 0, 0, TAU); c.fill(); }
+  },
+  oc_pacific(c, w, h) {
+    skyGrad(c, w, h, '#4ab0e0', '#e0f4f4'); skyPuff(c, 120, 30, 12, '#fff'); skyPuff(c, 340, 22, 9, '#fff');
+    c.fillStyle = '#2a8ab0'; c.fillRect(0, 100, w, 50); c.fillStyle = '#5ac8d0'; c.fillRect(0, 118, w, 14);
+    PL(c, [[300, 100], [340, 62], [356, 60], [400, 100]], '#3f7a4a');
+    for (const [x, wd] of [[90, 60], [230, 44]]) { c.fillStyle = '#f0e0b0'; c.beginPath(); c.ellipse(x, 120, wd, 6, 0, 0, TAU); c.fill(); c.fillStyle = '#4f9a4a'; c.beginPath(); c.ellipse(x, 116, wd * .7, 6, 0, Math.PI, 0); c.fill(); palmRow(c, [x - wd * .4, x, x + wd * .35], 118, 28); }
+    PL(c, [[150, 136], [190, 136], [186, 140], [154, 140]], '#6a4a2a'); LN(c, [[156, 144, 186, 144]], '#6a4a2a', 1.2); PL(c, [[168, 134], [168, 110], [182, 132]], '#e8d8a8');
+  },
+});
+// ---- v1.10 obstacles. bot: tip at y = 0, grows down; top: tip at y = 0, grows up. *P = solid half-width at depth d.
+const tilePat = (c, x, y, w, h, a, b, step = 10) => { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.fillStyle = a; c.fillRect(x, y, w, h); for (let yy = y, r = 0; yy < y + h; yy += step, r++) for (let xx = x + (r % 2) * step / 2; xx < x + w; xx += step) PL(c, [[xx, yy - step * .35], [xx + step * .35, yy], [xx, yy + step * .35], [xx - step * .35, yy]], b); c.restore(); };
+const STUPA_P = d => d < 26 ? 3 + d * .25 : d < 34 ? 12 : d < 74 ? Math.max(12, 40 * Math.sqrt(Math.max(0, 1 - ((d - 74) / 40) ** 2))) : 41;
+const MINARET_P = d => d < 14 ? Math.max(4, round(14, 16)(d)) : d < 22 ? 22 : 20;
+const GOPURAM_P = d => d < 10 ? 12 : Math.min(41, 14 + Math.floor((d - 10) / 14) * 3.5);
+const PAGODA_P = d => { if (d < 14) return 3; const k = (d - 14) % 34; return k < 8 ? 42 : 30; };
+const STONEPAGODA_P = d => d < 12 ? 4 : (d - 12) % 30 < 6 ? 36 : 22;
+const MERU_P = d => Math.min(41, 12 + Math.floor(d / 12) * 4);
+const GUM_P = d => d < 16 ? 10 + d * 2 : d < 40 ? 40 : d < 50 ? 40 - (d - 40) * 3.2 : 8;
+const FERN_P = d => d < 4 ? 20 : d < 18 ? 40 : 7;
+const CAIRN_P = d => Math.min(41, 6 + d * .45), ICEUP_P = d => Math.min(42, 4 + d * .6), MOUND_P = d => Math.min(38, 6 + d * .35), SPIRE_P = d => Math.min(38, 3 + d * .42);
+Object.assign(OBST, {
+  as_steppe: {                               // an old stone guardian with a carved face  /  a wind-worn rock with grass tufts
+    bot(c, l) { profShape(c, round(30, 36), l, '#8a8478'); c.save(); c.beginPath(); c.rect(10, 0, 40, l); c.clip(); profShape(c, round(30, 36), l, 'rgba(0,0,0,.16)'); c.restore(); LN(c, [[-12, 20, -5, 20], [5, 20, 12, 20], [-10, 32, 0, 29], [0, 29, 10, 32], [-26, 64, 26, 64]], 'rgba(40,36,30,.6)', 2); CI(c, -8, 22, 1.4, '#2a2620'); CI(c, 8, 22, 1.4, '#2a2620'); R(c, -6, 66, 12, 30, 2, 'rgba(60,50,40,.35)'); for (let y = 110; y < l; y += 46) LN(c, [[-30, y, -10, y + 6]], 'rgba(40,36,30,.3)', 1.4); R(c, 20, 62, 6, 26, 1, '#c8402a'); }, botP: round(30, 36),
+    top(c, l) { rock(c, l, -1, ['#a89070', '#8a7458', '#6a5a44']); const g = []; for (let x = -38; x < 40; x += 6) g.push([x, -4, x - 6, -1]); LN(c, g, '#b8a050', 1.6); }, topP: flat },
+  as_turkestan: {                            // a minaret with a turquoise cap  /  a hanging tiled portal
+    bot(c, l) { c.fillStyle = '#2aa0b8'; c.beginPath(); c.ellipse(0, 14, 16, 14, 0, Math.PI, 0); c.fill(); R(c, -1, -2, 2, 4, 0, '#e9c33a'); R(c, -22, 14, 44, 8, 1, '#d8b888'); for (let x = -20; x < 22; x += 6) R(c, x, 16, 3, 4, 0, '#2a6a8a'); bricks(c, -20, 22, 40, l, '#d8b888', 'rgba(120,90,50,.3)', 10, 6); for (let y = 40; y < l; y += 44) { tilePat(c, -20, y, 40, 8, '#2a8aa8', '#f2ead2', 8); } }, botP: MINARET_P,
+    top(c, l) { tilePat(c, -42, -l, 84, l, '#2a7a9a', '#e9c33a', 12); R(c, -42, -22, 84, 22, 0, '#1f5a7a'); for (const x of [-26, 0, 26]) { c.fillStyle = '#f2ead2'; c.beginPath(); c.moveTo(x - 9, -2); c.lineTo(x - 9, -12); c.quadraticCurveTo(x, -22, x + 9, -12); c.lineTo(x + 9, -2); c.fill(); } R(c, -42, -30, 84, 6, 0, '#f2ead2'); }, topP: flat },
+  as_persia: {                               // a clay wind tower  /  a hanging wall of blue tiles with little pointed arches
+    bot(c, l) { R(c, -32, 0, 64, l, 0, '#c8a878'); shadeCyl(c, -32, 0, 64, l); R(c, -34, 0, 68, 5, 1, '#b8946a'); for (let x = -26; x < 26; x += 10) R(c, x, 10, 5, 30, 0, '#3a2a1a'); for (let y = 60; y < l; y += 60) { R(c, -8, y, 16, 20, 0, '#4a3420'); LN(c, [[-30, y + 30, 30, y + 30]], 'rgba(90,60,30,.4)', 1); } }, botP: () => 33,
+    top(c, l) { tilePat(c, -42, -l, 84, l, '#f2e6c8', '#2a5a9a', 12); for (let y = -30; y > -l; y -= 36) R(c, -42, y, 84, 4, 0, '#3aa0b0'); for (let x = -42; x < 42; x += 12) PL(c, [[x, -14], [x + 12, -14], [x + 6, 0]], '#3a7ab0'); }, topP: flat },
+  as_arabia: {                               // a clay tower house with white trim  /  an overhanging sandstone rock
+    bot(c, l) { R(c, -36, 8, 72, l, 0, '#c89a60'); shadeCyl(c, -36, 8, 72, l); for (let x = -36; x < 36; x += 9) PL(c, [[x, 8], [x + 4.5, 0], [x + 9, 8]], '#f4ead8'); for (let y = 30; y < l; y += 46) for (const x of [-20, 8]) { R(c, x - 2, y - 2, 16, 18, 0, '#f4ead8'); R(c, x, y, 12, 14, 0, '#4a3020'); } }, botP: d => d < 8 ? 30 : 37,
+    top(c, l) { rock(c, l, -1, ['#e8c088', '#c8985a', '#a87a44']); for (let y = -14; y > -l; y -= 16) LN(c, [[-42, y, 42, y - 3]], 'rgba(255,230,190,.35)', 2); }, topP: flat },
+  as_mongolia: {                             // a stone cairn with a pole and blue scarves  /  a grey rock
+    bot(c, l) { profShape(c, CAIRN_P, l, '#8a8478'); for (let y = 10; y < l; y += 9) for (let x = -CAIRN_P(y) + 5; x < CAIRN_P(y) - 4; x += 10) CI(c, x + (y % 18 ? 5 : 0), y, 4, (x + y) % 3 ? '#9a948a' : '#7a7468'); LN(c, [[0, 0, 0, 40]], '#5a4030', 2.4); for (const [y, dx] of [[6, 1], [12, -1]]) PL(c, [[0, y], [dx * 14, y + 3], [dx * 12, y + 7], [0, y + 4]], '#4a8ad8'); }, botP: CAIRN_P,
+    top(c, l) { rock(c, l, -1, ['#a09080', '#857565', '#6a5a4c']); }, topP: flat },
+  as_siberia: {                              // a ridge of blue lake ice  /  a frozen log beam with icicles
+    bot(c, l) { const g = c.createLinearGradient(-42, 0, 42, 0); g.addColorStop(0, '#e8f6fc'); g.addColorStop(.55, '#98cce4'); g.addColorStop(1, '#5a9ac0'); profShape(c, ICEUP_P, l, g); for (let y = 16; y < l; y += 22) LN(c, [[-ICEUP_P(y) * .8, y + 8, ICEUP_P(y) * .7, y - 6]], 'rgba(255,255,255,.55)', 1.6); for (let i = 0; i < l / 30; i++) CI(c, jit(20), 20 + Math.random() * l, 1.6, 'rgba(255,255,255,.7)'); }, botP: ICEUP_P,
+    top(c, l) { planks(c, -42, -l, 84, l - 22, '#6a4a30', '#3a2a1a', 12); R(c, -42, -26, 84, 6, 2, '#f4f8fa'); icicles(c, 42, 0, 22); }, topP: d => d < 12 ? 20 : 42 },
+  as_hindustan: {                            // a red sandstone tower crowned with a little white dome  /  a hanging palace balcony
+    bot(c, l) { c.fillStyle = '#f6f2ea'; c.beginPath(); c.ellipse(0, 12, 16, 12, 0, Math.PI, 0); c.fill(); LN(c, [[-12, 12, -12, 26], [12, 12, 12, 26], [0, 12, 0, 26]], '#d8805a', 3); R(c, -26, 26, 52, 8, 1, '#d8805a'); R(c, -30, 34, 60, l, 0, '#b8583a'); shadeCyl(c, -30, 34, 60, l); for (let x = -24; x < 28; x += 8) LN(c, [[x, 40, x, l]], 'rgba(90,30,15,.3)', 1.4); for (let y = 70; y < l; y += 56) R(c, -30, y, 60, 4, 0, '#f4ead8'); }, botP: d => d < 12 ? round(12, 16)(d) : d < 26 ? 16 : d < 34 ? 26 : 31,
+    top(c, l) { R(c, -42, -l, 84, l, 0, '#c8683a'); for (let y = -60; y > -l; y -= 60) for (const x of [-22, 6]) { c.fillStyle = '#5a2a1a'; c.beginPath(); c.moveTo(x, y + 20); c.lineTo(x, y + 6); c.arc(x + 8, y + 6, 8, Math.PI, 0); c.lineTo(x + 16, y + 20); c.fill(); } R(c, -38, -22, 76, 16, 0, '#d8805a'); for (let x = -32; x < 34; x += 12) R(c, x, -19, 7, 10, 2, '#5a2a1a'); for (const x of [-30, 0, 30]) PL(c, [[x - 6, -6], [x + 6, -6], [x, 0]], '#a84a2a'); }, topP: flat },
+  as_spice: {                                // a painted temple tower  /  jungle leaves with hanging vines
+    bot(c, l) { R(c, -12, 2, 24, 8, 4, '#d8a040'); for (const x of [-8, 0, 8]) CI(c, x, 2, 2.4, '#e9c33a'); for (let k = 0; 10 + k * 14 < l; k++) { const y = 10 + k * 14, hw = Math.min(41, 14 + k * 3.5); R(c, -hw, y, hw * 2, 14, 0, ['#d8a040', '#c8603a', '#4f8ab8', '#5f9a4a'][k % 4]); for (let x = -hw + 4; x < hw - 2; x += 6) R(c, x, y + 4, 3, 6, 1, 'rgba(255,255,255,.55)'); } }, botP: GOPURAM_P,
+    top(c, l) { R(c, -42, -l, 84, l - 10, 0, '#2f5a2a'); for (let y = -l + 8; y < -6; y += 11) for (let x = -36; x < 40; x += 12) leaf(c, x + (y % 22 ? 6 : 0), y, 5, (x + y) % 2 ? '#3f7a34' : '#4f8a3a'); LN(c, [[-28, -10, -26, 0], [-6, -10, -9, -2], [18, -10, 20, 0], [34, -10, 31, -3]], '#5a6a2a', 1.6); }, topP: flat },
+  as_lotus: {                                // a white bell shrine with a gold spire  /  a dark rock hung with saffron cloths
+    bot(c, l) { PL(c, [[0, 0], [5, 26], [-5, 26]], '#d8a83a'); R(c, -12, 26, 24, 8, 0, '#f0ece0'); c.fillStyle = '#f8f6f0'; c.beginPath(); c.ellipse(0, 74, 40, 40, 0, Math.PI, 0); c.fill(); R(c, -41, 74, 82, l, 0, '#ece8dc'); shadeCyl(c, -41, 74, 82, l); R(c, -41, 78, 82, 8, 0, '#e88a2a'); for (let y = 110; y < l; y += 50) LN(c, [[-41, y, 41, y]], 'rgba(120,110,90,.25)', 1); }, botP: STUPA_P,
+    top(c, l) { rock(c, l, -1, ['#7a7268', '#605a52', '#4a4640']); for (const x of [-30, -8, 16, 32]) R(c, x - 3, -26, 6, 24, 1, '#e88a2a'); const y = -60; for (const a of [-.8, -.4, 0, .4, .8]) { c.save(); c.translate(0, y); c.rotate(a); c.fillStyle = 'rgba(232,140,170,.8)'; c.beginPath(); c.ellipse(0, -8, 4, 9, 0, 0, TAU); c.fill(); c.restore(); } }, topP: flat },
+  as_snows: {                                // a white monastery tower with a gold roof  /  an icy rock with prayer flags
+    bot(c, l) { PL(c, [[0, 0], [4, 10], [-4, 10]], '#d8a83a'); PL(c, [[-30, 20], [-22, 10], [22, 10], [30, 20]], '#d8a83a'); R(c, -32, 20, 64, 10, 0, '#7a2a2a'); PL(c, [[-32, 30], [32, 30], [38, l], [-38, l]], '#f6f2e8'); for (let y = 46; y < l; y += 40) for (const x of [-18, 8]) { PL(c, [[x, y], [x + 10, y], [x + 11, y + 14], [x - 1, y + 14]], '#2a2a2a'); } }, botP: d => d < 10 ? 4 + d : d < 20 ? 30 : Math.min(38, 32 + (d - 20) * .03),
+    top(c, l) { rock(c, l, -1, ['#b8c0cc', '#8a94a4', '#6a7484']); for (let y = -40; y > -l; y -= 50) R(c, -42, y, 84, 7, 0, 'rgba(248,250,252,.7)'); const cols = ['#2a6ab8', '#f4f4f0', '#c8322a', '#3a8a4a', '#e8c02a']; LN(c, [[-42, -30, 42, -30]], 'rgba(60,40,30,.6)', .8); for (let i = 0; i < 12; i++) R(c, -40 + i * 7, -29, 5, 7, 0, cols[i % 5]); }, topP: flat },
+  as_spires: {                               // a golden spire  /  a hanging temple roof of orange and green tiles
+    bot(c, l) { const g = c.createLinearGradient(-38, 0, 38, 0); g.addColorStop(0, '#f4d878'); g.addColorStop(.6, '#d8a830'); g.addColorStop(1, '#a87818'); profShape(c, SPIRE_P, l, g); for (let y = 12; y < Math.min(l, 90); y += 8) LN(c, [[-SPIRE_P(y), y, SPIRE_P(y), y]], 'rgba(120,80,10,.4)', 1); for (let y = 110; y < l; y += 60) { R(c, -10, y, 20, 26, 2, '#6a1f2a'); } }, botP: SPIRE_P,
+    top(c, l) { R(c, -42, -l, 84, l, 0, '#6a1f2a'); for (let y = -50; y > -l; y -= 40) R(c, -42, y, 84, 4, 0, '#d8a830'); PL(c, [[-42, -2], [42, -2], [30, -26], [-30, -26]], '#c8622a'); PL(c, [[-42, -2], [42, -2], [40, -6], [-40, -6]], '#2f7a4a'); PL(c, [[-30, -28], [30, -28], [20, -46], [-20, -46]], '#c8622a'); LN(c, [[-42, -3, -40, -12], [42, -3, 40, -12]], '#d8a830', 2); }, topP: flat },
+  as_coast: {                                // a limestone tower with green on top  /  a cliff hung with jungle
+    bot(c, l) { const g = c.createLinearGradient(-40, 0, 40, 0); g.addColorStop(0, '#b8c0b0'); g.addColorStop(.6, '#8a9488'); g.addColorStop(1, '#68706a'); profShape(c, round(36, 40), l, g); for (let i = 0; i < 6; i++) leaf(c, -24 + i * 10, 6 + (i % 2) * 5, 5, '#4f7a4a'); for (let y = 40; y < l; y += 26) LN(c, [[-30 + (y % 52 ? 10 : 0), y, -24, y + 18]], 'rgba(50,60,50,.35)', 1.6); for (let y = 60; y < l; y += 70) leaf(c, (y % 140 ? 20 : -18), y, 4, '#5f8a4a'); }, botP: round(36, 40),
+    top(c, l) { rock(c, l, -1, ['#9aa090', '#7a8270', '#5a6252']); for (let x = -36; x < 40; x += 10) leaf(c, x, -6 - (x % 20 ? 3 : 0), 5, '#3f7a3a'); }, topP: flat },
+  as_isles: {                                // a temple tower of stacked black straw roofs  /  a banyan canopy with hanging roots
+    bot(c, l) { R(c, -3, 0, 6, l, 0, '#5a3a20'); for (let k = 0; k * 12 < l - 30; k++) { const y = k * 12, hw = Math.min(41, 12 + k * 4); PL(c, [[-hw, y + 10], [hw, y + 10], [hw * .55, y], [-hw * .55, y]], '#2a2622'); LN(c, [[-hw * .7, y + 6, hw * .7, y + 6]], 'rgba(120,100,70,.4)', 1); } R(c, -38, l - 30, 76, 30, 0, '#a8503a'); }, botP: MERU_P,
+    top(c, l) { R(c, -42, -l, 84, l - 12, 0, '#24442a'); for (let y = -l + 8; y < -10; y += 12) for (let x = -36; x < 40; x += 13) leaf(c, x + (y % 24 ? 6 : 0), y, 6, (x + y) % 2 ? '#2f5a34' : '#3a6a3a'); const s = []; for (let x = -36; x <= 36; x += 8) s.push([x, -14, x + jit(3), 0]); LN(c, s, '#6a4a30', 1.4); }, topP: flat },
+  as_jade: {                                 // a pagoda with green tiled eaves  /  a misty peak with a crooked pine
+    bot(c, l) { LN(c, [[0, 0, 0, 14]], '#d8a83a', 2); for (let y = 14; y < l; y += 34) { R(c, -30, y + 8, 60, 26, 0, '#b8322a'); R(c, -6, y + 14, 12, 16, 2, '#3a2a20'); c.fillStyle = '#2f5a4a'; c.beginPath(); c.moveTo(-42, y); c.quadraticCurveTo(0, y + 8, 42, y); c.lineTo(36, y + 8); c.lineTo(-36, y + 8); c.fill(); } }, botP: PAGODA_P,
+    top(c, l) { rock(c, l, -1, ['#a8b0a0', '#8a9282', '#6a7262']); LN(c, [[-30, -8, 10, -16], [10, -16, 30, -10]], '#5a3a2a', 2.6); for (const [x, y] of [[-24, -10], [0, -16], [24, -12]]) { c.fillStyle = '#2f5a3a'; c.beginPath(); c.ellipse(x, y + 4, 12, 3.5, 0, 0, TAU); c.fill(); } }, topP: flat },
+  as_mornings: {                             // a slender stone pagoda  /  a hanging temple eave painted green, red and blue
+    bot(c, l) { LN(c, [[0, 0, 0, 12]], '#6a6a6a', 3); for (let y = 12; y < l; y += 30) { R(c, -36, y, 72, 6, 1, '#9a9a96'); R(c, -22, y + 6, 44, 24, 0, '#b4b2aa'); shadeCyl(c, -22, y + 6, 44, 24); } }, botP: STONEPAGODA_P,
+    top(c, l) { R(c, -42, -l, 84, l, 0, '#3a6a5a'); for (let y = -40; y > -l; y -= 40) tilePat(c, -42, y - 12, 84, 12, '#3a6a5a', '#c8402a', 10); R(c, -42, -16, 84, 10, 0, '#a8322a'); for (let x = -38; x < 40; x += 8) { CI(c, x, -4, 3.4, '#3a3a40'); CI(c, x, -4, 1.6, (x / 8) % 2 ? '#4a8ab8' : '#e8c02a'); } }, topP: flat },
+  as_kamchatka: {                            // a snow-capped volcanic spire  /  an icy cornice with long icicles
+    bot(c, l) { profShape(c, spire(40), l, '#4a4448'); c.save(); c.beginPath(); c.rect(6, 0, 40, l); c.clip(); profShape(c, spire(40), l, 'rgba(0,0,0,.2)'); c.restore(); profShape(c, spire(40), Math.min(l, 26), '#f4f6f8'); for (let y = 50; y < l; y += 30) LN(c, [[-30, y, -18, y + 10]], 'rgba(200,90,40,.35)', 1.6); }, botP: spire(40),
+    top(c, l) { const g = c.createLinearGradient(0, -l, 0, 0); g.addColorStop(0, '#f4f8fa'); g.addColorStop(1, '#bcd8e8'); c.fillStyle = g; c.fillRect(-42, -l, 84, l - 20); R(c, -44, -26, 88, 8, 4, '#ffffff'); icicles(c, 42, 0, 20); }, topP: d => d < 20 ? 34 : 41 },
+  oc_west: {                                 // a striped rock dome  /  a red rock overhang
+    bot(c, l) { profShape(c, round(30, 38), l, '#c8642a'); c.save(); c.beginPath(); c.rect(-40, 0, 80, l); c.clip(); for (let y = 12; y < l; y += 16) R(c, -40, y, 80, 6, 0, '#4a3226'); c.restore(); c.save(); c.beginPath(); c.rect(10, 0, 40, l); c.clip(); profShape(c, round(30, 38), l, 'rgba(0,0,0,.16)'); c.restore(); }, botP: round(30, 38),
+    top(c, l) { rock(c, l, -1, ['#d0784a', '#a85a32', '#7a3e22']); }, topP: flat },
+  oc_east: {                                 // a tall gum tree  /  a blue-grey sandstone cliff with ferns
+    bot(c, l) { R(c, -8, 30, 16, l, 3, '#e8e2d4'); for (let y = 60; y < l; y += 40) LN(c, [[-6, y, 4, y + 12]], 'rgba(140,120,90,.5)', 2); for (const [x, y, r] of [[-22, 22, 16], [18, 20, 18], [0, 10, 14], [-6, 34, 14], [26, 34, 12], [-30, 30, 10]]) CI(c, x, y, r, '#6a8a7a'); for (const [x, y] of [[-14, 14], [10, 12], [24, 26]]) CI(c, x, y, 6, '#8aa898'); }, botP: GUM_P,
+    top(c, l) { rock(c, l, -1, ['#b8a080', '#988060', '#786048']); c.fillStyle = 'rgba(120,150,200,.18)'; c.fillRect(-44, -l, 88, l); for (let x = -34; x < 40; x += 14) LN(c, [[x, -2, x - 6, -10], [x, -2, x + 6, -10], [x, -2, x, -12]], '#4f7a3a', 1.6); }, topP: flat },
+  oc_north: {                                // a tall termite mound  /  a red escarpment with a waterfall
+    bot(c, l) { profShape(c, MOUND_P, l, '#a8582a'); for (let y = 10; y < l; y += 12) { CI(c, -MOUND_P(y) + 4, y, 4, '#b8683a'); CI(c, MOUND_P(y) - 5, y + 6, 4, '#8a4a22'); } }, botP: MOUND_P,
+    top(c, l) { rock(c, l, -1, ['#b8603a', '#94482a', '#6a3020']); const g = c.createLinearGradient(-8, 0, 8, 0); g.addColorStop(0, 'rgba(220,240,250,.7)'); g.addColorStop(.5, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(200,230,245,.7)'); c.fillStyle = g; c.fillRect(-8, -l, 16, l); }, topP: flat },
+  oc_nz: {                                   // a tree fern  /  hanging glacier ice
+    bot(c, l) { R(c, -6, 8, 12, l, 2, '#4a3426'); for (let y = 30; y < l; y += 12) LN(c, [[-6, y, 6, y + 4]], 'rgba(20,10,5,.4)', 1.4); for (const a of [-1.1, -.6, -.15, .15, .6, 1.1]) { const ex = Math.sin(a) * 40, ey = 4 + Math.abs(Math.sin(a)) * 12; c.strokeStyle = '#2f6a3a'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 8); c.quadraticCurveTo(ex * .5, -2, ex, ey); c.stroke(); for (let t = .25; t < 1; t += .15) LN(c, [[ex * t, 8 - 10 * t + ey * t * t, ex * t + 3, 12 - 10 * t + ey * t * t]], '#3f7a44', 1.4); } }, botP: FERN_P,
+    top(c, l) { const g = c.createLinearGradient(-42, 0, 42, 0); g.addColorStop(0, '#e8f4fa'); g.addColorStop(.6, '#9ac8e0'); g.addColorStop(1, '#6aa0c0'); c.fillStyle = g; c.fillRect(-42, -l, 84, l - 14); for (let y = -30; y > -l; y -= 30) LN(c, [[-42, y, 42, y - 8]], 'rgba(90,110,120,.35)', 1.6); for (const [x, d] of [[-30, 1], [-10, .7], [10, 1], [30, .8]]) PL(c, [[x - 11, -15], [x + 11, -15], [x + 4, -14 + 14 * d], [x - 6, -14 + 12 * d]], '#cfe6f2'); }, topP: d => d < 14 ? 30 : 42 },
+  oc_pacific: {                              // a carved wooden pole  /  palm fronds with coconuts
+    bot(c, l) { PL(c, [[0, 0], [24, 10], [-24, 10]], '#6a4426'); R(c, -26, 10, 52, l, 0, '#8a5a30'); shadeCyl(c, -26, 10, 52, l); for (let y = 20; y < l; y += 42) { CI(c, -10, y + 8, 5, '#f4f0e4'); CI(c, 10, y + 8, 5, '#f4f0e4'); CI(c, -10, y + 8, 2, '#1d1d1d'); CI(c, 10, y + 8, 2, '#1d1d1d'); R(c, -12, y + 20, 24, 6, 3, '#4a2a16'); LN(c, [[-26, y + 34, 26, y + 34]], '#4a2a16', 2); } }, botP: d => d < 10 ? Math.max(3, d * 2.4) : 27,
+    top(c, l) { R(c, -6, -l, 12, l - 44, 0, '#7a5a3a'); for (let k = 0; k < 8; k++) { const a = Math.PI * (.08 + k * .12); c.save(); c.translate(0, -44); c.rotate(a); c.fillStyle = k % 2 ? '#3f7a34' : '#4f8a3a'; c.beginPath(); c.ellipse(20, 0, 20, 5, 0, 0, TAU); c.fill(); c.restore(); } for (const x of [-6, 6, 0]) CI(c, x, -40 + (x ? 0 : 5), 4, '#6a4a26'); }, topP: d => d < 4 ? 30 : 42 },
+});
+Object.assign(WEATHER, {
+  steppeGale: { n: 150, v: [-880, 100], k: 'sand', dust: '206,186,124', veil: [150, 140, 100, .14], wind: .75 },
+  redDust:    { n: 220, v: [-700, 60], k: 'sand', dust: '204,104,60', veil: [190, 90, 50, .2], wind: .55 },
+});
+Object.assign(TRACKS, {
+  as_steppe: { ...TRACKS.ottoman, bpm: 138, root: 47, scale: 'dorian', lead: 'balalaika', drum: 'shuffle' }, as_turkestan: { ...TRACKS.ottoman, bpm: 118, root: 50, drum: 'tamb' },
+  as_persia: { ...TRACKS.ottoman, bpm: 96, root: 49, lead: 'zither' }, as_arabia: { ...TRACKS.ottoman, bpm: 88, root: 47, drum: 'djembe' },
+  as_mongolia: { ...TRACKS.lithuania, bpm: 100, root: 45, scale: 'pent', lead: 'fiddle', lead2: undefined, canon: 0, drum: 'shuffle' }, as_siberia: { ...TRACKS.russia, bpm: 92, root: 43, lead: 'horn', drum: 'toll' },
+  as_hindustan: { ...TRACKS.ottoman, bpm: 112, root: 49, scale: 'mixo', lead: 'zither', drum: 'hand' }, as_spice: { ...TRACKS.africa, bpm: 124, root: 50, scale: 'harm', lead: 'mandolin' },
+  as_lotus: { ...TRACKS.japan, bpm: 72, root: 48, scale: 'pent', lead: 'kalimba', drum: 'toll' }, as_snows: { ...TRACKS.japan, bpm: 66, root: 43, scale: 'pent', lead: 'horn', drum: 'toll' },
+  as_spires: { ...TRACKS.japan, bpm: 104, root: 52, scale: 'pent', lead: 'kalimba', drum: 'bells' }, as_coast: { ...TRACKS.japan, bpm: 92, root: 50, scale: 'pent', lead: 'zither' },
+  as_isles: { ...TRACKS.africa, bpm: 110, root: 48, scale: 'pent', lead: 'kalimba', drum: 'bells' }, as_jade: { ...TRACKS.japan, bpm: 88, root: 47, scale: 'pent' },
+  as_mornings: { ...TRACKS.japan, bpm: 96, root: 49, scale: 'pent', lead: 'fiddle', drum: 'hand' }, as_kamchatka: { ...TRACKS.menu, bpm: 76, root: 44, lead: 'horn', drum: 'taiko' },
+  oc_west: { ...TRACKS.usa, bpm: 126, root: 48 }, oc_east: { ...TRACKS.uk, bpm: 128, root: 50, scale: 'major' }, oc_north: { ...TRACKS.africa, bpm: 100, root: 43, lead: 'horn' },
+  oc_nz: { ...TRACKS.uk, bpm: 118, root: 47, scale: 'dorian', lead: 'fiddle' }, oc_pacific: { ...TRACKS.africa, bpm: 116, root: 52, scale: 'major', lead: 'mandolin', drum: 'hand' },
+});
+{
+  const sk = (a, b, c) => [a, b, c], STD_O = ['#8a8a84', '#bcb6a4'], STD_S = ['#2a2a30', '#5a5648'];
+  const add = [
+    { id: 'as_steppe', flag: 'kz', name: 'Khanate of the Winds', place: 'Endless steppe', cost: 1000, weather: 'steppeGale', wname: 'Steppe gale', obs: 'Old stone guardians · windy rocks', sky: sk(['#5f9ad0', '#eee6c8'], ['#8a8a80', '#c0b898'], ['#2a2a30', '#6a6250']), ground: ['#c8a860', '#a08440'],
+      text: 'Yellow grass bends in a wind that never rests, and herds of horses run to the horizon.' },
+    { id: 'as_turkestan', flag: 'tk', name: 'Emirate of Blue Domes', place: 'City of the old road', cost: 850, weather: 'khamsin', wname: 'Dust wind', obs: 'Minarets · tiled portals', sky: sk(['#5fa8e0', '#f4ead0'], ['#a89a7a', '#d8c8a0'], ['#6a5034', '#b89464']), ground: ['#c8a878', '#a88a58'],
+      text: 'Turquoise domes, tall minarets and poplars along the water channels under dry mountains.' },
+    { id: 'as_persia', flag: 'pe', name: 'Shahdom of the Gardens', place: 'Garden oasis', cost: 700, weather: 'sand', wname: 'Sandstorm', obs: 'Wind towers · tiled walls', sky: sk(['#6aa8d8', '#f2e4c4'], ['#c0a070', '#e0c898'], ['#8a5f34', '#c08e54']), ground: ['#c8a87a', '#a8885a'],
+      text: 'Cypress trees, long blue pools and wind towers that catch the breeze to keep the houses cool.' },
+    { id: 'as_arabia', flag: 'ar', name: 'Sheikhdom of the Dunes', place: 'Sea of sand', cost: 550, weather: 'sand', wname: 'Desert sandstorm', obs: 'Clay tower houses · sandstone', sky: sk(['#6ab0e0', '#fbe8c0'], ['#c0a070', '#e0c898'], ['#8a5f34', '#c08e54']), ground: ['#e0b070', '#c08a4a'],
+      text: 'Endless golden dunes, a slow camel caravan and green palms around a hidden well.' },
+    { id: 'as_mongolia', flag: 'mn', name: 'Khaganate of the Eternal Sky', place: 'Land of a thousand hills', cost: 2500, weather: 'tornado', wname: 'Dust devils', obs: 'Stone cairns · grey rocks', sky: sk(['#3a86d8', '#d8ecf6'], ['#8a8a84', '#bcbcb0'], ['#3a3c34', '#7a7650']), ground: ['#86aa58', '#6a8a44'],
+      text: 'A huge blue sky over green hills, white felt tents and horses grazing free.' },
+    { id: 'as_siberia', flag: 'sb', name: 'Free Lands of the Taiga', place: 'Great deep lake', cost: 2800, weather: 'blizzard', wname: 'Taiga blizzard & northern lights', obs: 'Lake ice ridges · frozen log beams', sky: sk(['#86aed8', '#eef2f4'], ['#75808f', '#b3bcc6'], ['#182236', '#46566c']), ground: ['#eef3f7', '#b5c4d2'],
+      text: 'Dark taiga to the horizon around a lake so clear that you can see the stones on the bottom through the ice.' },
+    { id: 'as_hindustan', flag: 'hi', name: 'Maharajdom of the Great Rivers', place: 'River plain of palaces', cost: 1150, weather: 'monsoon', wname: 'Monsoon downpour', obs: 'Sandstone towers · palace balconies', sky: sk(['#e8b878', '#f8e8c8'], STD_O, STD_S), ground: ['#8a9a4a', '#6a7a34'],
+      text: 'Palaces with white domes stand above a wide slow river, and kites circle in the warm haze.' },
+    { id: 'as_spice', flag: 'dr', name: 'Kingdom of the Spice Coast', place: 'Backwaters and tea hills', cost: 1300, weather: 'tropic', wname: 'Tropical thunderstorm', obs: 'Painted temple towers · jungle vines', sky: sk(['#5ab0d0', '#eaf4d8'], ['#6a7a70', '#a8b4a4'], ['#1c2a24', '#46584a']), ground: ['#3f8a3a', '#2a6a2a'],
+      text: 'Coconut palms lean over green backwaters, and painted temple towers rise above the tea hills.' },
+    { id: 'as_lotus', flag: 'cy', name: 'Isle of the Still Lotus', place: 'Island of bell shrines', cost: 1450, weather: 'typhoon', wname: 'Monsoon & lotus petals', obs: 'Bell shrines · saffron cloths', sky: sk(['#6ab8d8', '#eef4dc'], ['#80858f', '#c0b6bc'], ['#232a3a', '#555a6e']), ground: ['#5a9a4a', '#3f7a34'],
+      text: 'White bell-shaped shrines, lotus ponds and monks in saffron robes who follow the Way of the Still Lotus.' },
+    { id: 'as_snows', flag: 'tb', name: 'Kingdom of the High Snows', place: 'Roof of the world', cost: 2650, weather: 'snow', wname: 'High mountain snow', obs: 'Monastery towers · icy rock', sky: sk(['#2a6ac0', '#d8e8f4'], ['#7b8894', '#b9c2c8'], ['#2d3642', '#66717c']), ground: ['#b8a888', '#968866'],
+      text: 'The highest peaks in the world, monasteries on the cliffs and prayer flags snapping in the thin air.' },
+    { id: 'as_spires', flag: 'th', name: 'Kingdom of Golden Spires', place: 'Temple river', cost: 1600, weather: 'monsoon', wname: 'Monsoon rain', obs: 'Golden spires · temple roofs', sky: sk(['#5aaee0', '#f6ecd0'], ['#6a7a70', '#a8b4a4'], ['#1c2a24', '#46584a']), ground: ['#6a9a3a', '#4f7a2a'],
+      text: 'Golden spires, roofs of orange tiles and long boats on a brown river under the palms.' },
+    { id: 'as_coast', flag: 'vn', name: 'Kingdom of the Misty Coast', place: 'Bay of stone towers', cost: 1750, weather: 'typhoon', wname: 'Typhoon', obs: 'Limestone towers · jungle cliffs', sky: sk(['#8ab8c8', '#e8eee6'], ['#80858f', '#b8bab4'], ['#232a3a', '#555a6e']), ground: ['#5a8a4a', '#3f6a34'],
+      text: 'Thousands of limestone towers stand in a misty green bay, and rice terraces climb into the mountains.' },
+    { id: 'as_isles', flag: 'id', name: 'Union of the Spice Isles', place: 'Volcano islands', cost: 1900, weather: 'tropic', wname: 'Jungle downpour', obs: 'Tiered temple roofs · banyan roots', sky: sk(['#5ab4d8', '#eef4dc'], ['#6a7a70', '#a8b4a4'], ['#1c2a24', '#46584a']), ground: ['#4f8a3a', '#3a6a2a'],
+      text: 'Smoking volcanoes, green rice terraces and temple roofs stacked like towers of black straw.' },
+    { id: 'as_jade', flag: 'ch', name: 'Empire of Jade and Silk', place: 'River of green peaks', cost: 2050, weather: 'drizzle', wname: 'Misty rain', obs: 'Pagodas · misty peaks', sky: sk(['#a8c0c8', '#eef0e6'], ['#76828a', '#aab4b2'], ['#2a3438', '#5c686a']), ground: ['#6a8a5a', '#4f6a44'],
+      text: 'Steep green peaks rise out of the mist, and a red pagoda watches the slow river below.' },
+    { id: 'as_mornings', flag: 'gk', name: 'Great Kingdom of Quiet Mornings', place: 'Valley of palaces', cost: 2200, weather: 'squall', wname: 'Mountain squall & falling leaves', obs: 'Stone pagodas · painted eaves', sky: sk(['#7ab0d8', '#f2eee6'], ['#7c8890', '#b7bdb8'], ['#26303a', '#5c6a6c']), ground: ['#6a8a4a', '#4e6e36'],
+      text: 'Blue mountain ridges, crooked pines and palace roofs with gently curved eaves.' },
+    { id: 'as_kamchatka', flag: 'km', name: 'Realm of the Smoking Peaks', place: 'Volcano tundra', cost: 3000, weather: 'blizzard', wname: 'Icy storm & northern lights', obs: 'Volcanic spires · ice cornices', sky: sk(['#8aa8c8', '#eef2f4'], ['#76828e', '#b0bac4'], ['#141e30', '#40506a']), ground: ['#e6eef4', '#b8c8d6'],
+      text: 'Snowy volcanoes smoke above the icy tundra, and reindeer walk along the frozen shore.' },
+    { id: 'oc_west', flag: 'au', name: 'Commonwealth of the Southern Sun', place: 'Red outback', cost: 500, scene: 'outback', weather: 'redDust', wname: 'Red dust storm', obs: 'Striped rock domes · red cliffs', sky: sk(['#5fa8e0', '#f6e2c0'], ['#a88a6a', '#d8b890'], ['#5a3020', '#a8603a']), ground: ['#c8642a', '#a04a20'],
+      text: 'Red earth, white gum trees and a sun so hot that the horizon shimmers.' },
+    { id: 'oc_east', flag: 'ea', name: 'Republic of the Blue Ranges', place: 'Blue mountain valleys', cost: 800, weather: 'thunder', wname: 'Summer thunderstorm', obs: 'Gum trees · sandstone cliffs', sky: sk(['#7ab0e0', '#e8eef0'], ['#686e76', '#a8acb0'], ['#181c24', '#3e444e']), ground: ['#5a7a4a', '#44603a'],
+      text: 'Deep valleys of gum trees that look blue from far away, and tall sandstone cliffs.' },
+    { id: 'oc_north', flag: 'na', name: 'Land of Crocodile Rivers', place: 'Tropical wetlands', cost: 1100, weather: 'tropic', wname: 'Wet season storm', obs: 'Termite mounds · waterfall cliffs', sky: sk(['#5aa8d8', '#f4e8c8'], ['#8f7a5c', '#d0ae74'], ['#2a2230', '#6a4a3c']), ground: ['#7a8a3a', '#5a6a2a'],
+      text: 'Red cliffs, waterfalls in the wet season and slow rivers where crocodiles wait in the mud.' },
+    { id: 'oc_nz', flag: 'nz', name: 'Isles of Ferns and Glaciers', place: 'Glacier valleys', cost: 1400, weather: 'gale', wname: 'Southern gale', obs: 'Tree ferns · glacier ice', sky: sk(['#6aa8e0', '#e8f0f4'], ['#73808a', '#a9b2b6'], ['#26343f', '#56656e']), ground: ['#6a9a4a', '#4f7a36'],
+      text: 'Sharp snowy peaks, blue glaciers and green hills full of sheep above a cold lake.' },
+    { id: 'oc_pacific', flag: null, secret: true, name: 'Lagoon Isles', place: 'Hidden atolls', cost: 2000, weather: 'tropic', wname: 'Tropical squall', obs: 'Carved poles · palm fronds', sky: sk(['#4ab0e0', '#e0f4f4'], ['#6a7a80', '#a8b4b8'], ['#1c2430', '#465a64']), ground: ['#e8d8a8', '#c8b888'],
+      text: 'Coral lagoons, palm islands and canoes with woven sails, far from every map.' },
+  ];
+  for (const r of add) { r.value = 2; r.scene = r.scene || r.id; REGIONS.push(r); REGION_BY_ID[r.id] = r; }
+  Object.assign(REGION_BY_ID.ottoman, { name: 'Sultanate of the Straits', place: 'Plateau of stone chimneys', cost: 400 });
+  Object.assign(REGION_BY_ID.japan, { name: 'Empire of the Dawn', place: 'Islands of the sunrise', cost: 2350 });
+  for (const r of REGIONS) { r.skyTop = r.sky.map(s => hex(s[0])); r.skyBot = r.sky.map(s => hex(s[1])); }
+}
 
 const Sound = {
   ctx: null, on: true, track: null, next: 0, i: 0, timer: 0,
@@ -3869,7 +4420,7 @@ const R17 = {
     af_cape: 'Dviejų jūrų iškyšulys|Pietų smaigalys|Plokščiaviršis kalnas, švyturys ir dviejų vandenynų vėjas.|Pietų audra|Švyturiai · tamsus granitas' },
 };
 for (const l of Object.keys(L10N)) { if (L10N[l].r) delete L10N[l].r.africa; if (R17[l]) L10N[l].r = Object.assign(L10N[l].r || {}, R17[l]); }
-function tRegion(r) { const s = (LX().r || {})[r.id], [name, place, text, wname, obs] = s ? s.split('|') : []; return { name: name || (r.flag && EUROPE.includes(r.id) && COUNTRIES[r.flag] ? tCountry(r.flag) : r.name), place: place || r.place, text: text || r.text, wname: wname || r.wname, obs: obs || r.obs }; }
+function tRegion(r) { const s = (LX().r || {})[r.id], [name, place, text, wname, obs] = s ? s.split('|') : []; return { name: name || (r.flag && (EUROPE.includes(r.id) || ASIA.includes(r.id) || OCEANIA.includes(r.id)) && COUNTRIES[r.flag] ? tCountry(r.flag) : r.name), place: place || r.place, text: text || r.text, wname: wname || r.wname, obs: obs || r.obs }; }
 function tItem(kind, it) { const s = (LX()[kind] || {})[it.id], [name, text] = s ? s.split('|') : []; return { name: name || it.name, text: text || it.text }; }
 // =====================================================================
 //  v1.8: Europe. The older European regions get their invented names and new prices, every European region
@@ -3994,6 +4545,200 @@ function tItem(kind, it) { const s = (LX()[kind] || {})[it.id], [name, text] = s
     ic_jokull: '«Ледник»: бело-синий, на лыжах, достаточно сильный, чтобы сесть на ледяную шапку с полным грузом.',
     ic_hrafn: '«Ворон»: чёрный гонщик с красным носом, который пролетает сквозь пепельные тучи старого вулкана.',
     ic_geysir: 'Назван в честь горячих источников, бьющих высоко в небо: быстрый гидроплан, подпрыгивающий на волнах.',
+  });
+}
+
+// =====================================================================
+//  v1.10 texts: the nineteen new nations in every language, Russian and Lithuanian region texts for Asia and
+//  Oceania, Russian plane stories. Other languages show the translated nation name and the English text.
+// =====================================================================
+{
+  //   kz | tk | pe | ar | mn | sb | hi | dr | cy | tb | th | vn | id | ch | gk | km | ea | nz | na   (appended after the 24 names)
+  const K110 = {
+    es: 'Kanato de los Vientos|Emirato de las Cúpulas Azules|Sahanato de los Jardines|Jeicato de las Dunas|Kaganato del Cielo Eterno|Tierras Libres de la Taiga|Maharajato de los Grandes Ríos|Reino de la Costa de las Especias|Isla del Loto Sereno|Reino de las Altas Nieves|Reino de las Agujas Doradas|Reino de la Costa Brumosa|Unión de las Islas de las Especias|Imperio de Jade y Seda|Gran Reino de las Mañanas Tranquilas|Reino de los Picos Humeantes|República de las Cordilleras Azules|Islas de Helechos y Glaciares|Tierra de los Ríos de Cocodrilos',
+    de: 'Khanat der Winde|Emirat der blauen Kuppeln|Schahtum der Gärten|Scheichtum der Dünen|Khaganat des Ewigen Himmels|Freie Lande der Taiga|Maharadschatum der großen Ströme|Königreich der Gewürzküste|Insel des stillen Lotus|Königreich des hohen Schnees|Königreich der goldenen Spitzen|Königreich der nebligen Küste|Union der Gewürzinseln|Kaiserreich aus Jade und Seide|Großkönigreich der stillen Morgen|Reich der rauchenden Gipfel|Republik der blauen Bergketten|Inseln der Farne und Gletscher|Land der Krokodilflüsse',
+    ru: 'Ханство ветров|Эмират голубых куполов|Шахство садов|Шейхство дюн|Каганат вечного неба|Вольные земли тайги|Махараджество великих рек|Королевство пряного берега|Остров тихого лотоса|Королевство высоких снегов|Королевство золотых шпилей|Королевство туманного берега|Союз пряных островов|Империя нефрита и шёлка|Великое королевство тихих утр|Край дымящихся вершин|Республика синих хребтов|Острова папоротников и ледников|Земля крокодиловых рек',
+    ja: '風のハン国|青いドームの首長国|庭園のシャー国|砂丘のシャイフ国|永遠の空のカガン国|タイガの自由地|大河のマハラジャ国|香辛料海岸王国|静かな蓮の島|高き雪の王国|黄金の尖塔王国|霧の海岸王国|香料諸島連合|翡翠と絹の帝国|静かな朝の大王国|煙る峰の国|青い山脈共和国|シダと氷河の諸島|ワニの川の国',
+    fr: 'Khanat des Vents|Émirat des Coupoles bleues|Shahat des Jardins|Cheikhat des Dunes|Khaganat du Ciel éternel|Terres libres de la Taïga|Maharadjat des Grands Fleuves|Royaume de la Côte des Épices|Île du Lotus tranquille|Royaume des Hautes Neiges|Royaume des Flèches d’Or|Royaume de la Côte brumeuse|Union des Îles aux Épices|Empire de Jade et de Soie|Grand Royaume des Matins calmes|Royaume des Pics fumants|République des Chaînes bleues|Îles des Fougères et des Glaciers|Pays des Fleuves aux Crocodiles',
+    pt: 'Canato dos Ventos|Emirado das Cúpulas Azuis|Xaado dos Jardins|Xeicado das Dunas|Canato do Céu Eterno|Terras Livres da Taiga|Marajado dos Grandes Rios|Reino da Costa das Especiarias|Ilha do Lótus Sereno|Reino das Altas Neves|Reino dos Pináculos Dourados|Reino da Costa Enevoada|União das Ilhas das Especiarias|Império de Jade e Seda|Grande Reino das Manhãs Calmas|Reino dos Picos Fumegantes|República das Serras Azuis|Ilhas de Fetos e Glaciares|Terra dos Rios de Crocodilos',
+    it: 'Khanato dei Venti|Emirato delle Cupole Blu|Sciato dei Giardini|Sceiccato delle Dune|Khaganato del Cielo Eterno|Terre Libere della Taiga|Maharajato dei Grandi Fiumi|Regno della Costa delle Spezie|Isola del Loto Quieto|Regno delle Alte Nevi|Regno delle Guglie d’Oro|Regno della Costa Nebbiosa|Unione delle Isole delle Spezie|Impero di Giada e Seta|Grande Regno dei Mattini Quieti|Regno delle Vette Fumanti|Repubblica delle Catene Blu|Isole di Felci e Ghiacciai|Terra dei Fiumi dei Coccodrilli',
+    tr: 'Rüzgârlar Hanlığı|Mavi Kubbeler Emirliği|Bahçeler Şahlığı|Kum Tepeleri Şeyhliği|Sonsuz Gök Kağanlığı|Tayganın Özgür Toprakları|Büyük Nehirler Mihracelığı|Baharat Kıyısı Krallığı|Durgun Nilüfer Adası|Yüce Karlar Krallığı|Altın Kuleler Krallığı|Sisli Kıyı Krallığı|Baharat Adaları Birliği|Yeşim ve İpek İmparatorluğu|Sakin Sabahlar Büyük Krallığı|Tüten Doruklar Diyarı|Mavi Sıradağlar Cumhuriyeti|Eğrelti ve Buzul Adaları|Timsah Nehirleri Ülkesi',
+    nl: 'Kanaat der Winden|Emiraat der Blauwe Koepels|Sjahdom der Tuinen|Sjeikdom der Duinen|Khaganaat van de Eeuwige Hemel|Vrije Landen van de Taiga|Maharadjadom der Grote Rivieren|Koninkrijk van de Specerijenkust|Eiland van de Stille Lotus|Koninkrijk der Hoge Sneeuw|Koninkrijk der Gouden Torens|Koninkrijk van de Nevelkust|Unie der Specerijeneilanden|Keizerrijk van Jade en Zijde|Groot Koninkrijk der Stille Ochtenden|Rijk der Rokende Toppen|Republiek der Blauwe Bergketens|Eilanden van Varens en Gletsjers|Land der Krokodillenrivieren',
+    zh: '风之汗国|蓝穹顶酋长国|花园沙阿国|沙丘酋长国|永恒苍天汗国|泰加林自由之地|大河土邦|香料海岸王国|静莲之岛|高雪王国|金塔王国|雾海岸王国|香料群岛联盟|玉与丝帝国|宁静晨曦大王国|烟峰之国|蓝色山脉共和国|蕨与冰川群岛|鳄鱼河之地',
+    ko: '바람의 칸국|푸른 돔의 에미르국|정원의 샤국|모래 언덕의 셰이크국|영원한 하늘의 카간국|타이가의 자유 땅|큰 강들의 마하라자국|향신료 해안 왕국|고요한 연꽃의 섬|높은 눈의 왕국|황금 첨탑 왕국|안개 해안 왕국|향신료 제도 연합|옥과 비단의 제국|고요한 아침의 대왕국|연기 나는 봉우리의 나라|푸른 산맥 공화국|고사리와 빙하의 제도|악어 강의 땅',
+    lt: 'Vėjų chanatas|Mėlynųjų kupolų emyratas|Sodų šachatas|Kopų šeichatas|Amžinojo dangaus kaganatas|Laisvosios taigos žemės|Didžiųjų upių maharadžija|Prieskonių kranto karalystė|Ramiojo lotoso sala|Aukštųjų sniegų karalystė|Auksinių smailių karalystė|Ūkanotos pakrantės karalystė|Prieskonių salų sąjunga|Nefrito ir šilko imperija|Ramių rytų didžioji karalystė|Rūkstančių viršūnių kraštas|Mėlynųjų kalnagūbrių respublika|Paparčių ir ledynų salos|Krokodilų upių žemė',
+  };
+  for (const [l, s] of Object.entries(K110)) if (L10N[l] && L10N[l].k) L10N[l].k = L10N[l].k.slice(0, 24).concat(s.split('|'));
+  const R110 = {
+    ru: {
+      ottoman: 'Султанат проливов|Плато каменных труб|Каменные трубы, цветное стекло и стена песка.|Песчаная буря|Каменные трубы · мозаичные фонари',
+      japan: 'Империя рассвета|Острова восхода|Фонари качаются, летят лепестки, и море встаёт на дыбы.|Тайфун и лепестки|Пагоды · бумажные фонари',
+      as_steppe: 'Ханство ветров|Бескрайняя степь|Жёлтая трава гнётся под ветром, который никогда не стихает, а табуны лошадей бегут к горизонту.|Степной ураган|Древние каменные стражи · обветренные скалы',
+      as_turkestan: 'Эмират голубых куполов|Город на старой дороге|Бирюзовые купола, высокие минареты и тополя вдоль арыков под сухими горами.|Пыльный ветер|Минареты · изразцовые порталы',
+      as_persia: 'Шахство садов|Садовый оазис|Кипарисы, длинные голубые бассейны и ветровые башни, которые ловят ветер, чтобы в домах было прохладно.|Песчаная буря|Ветровые башни · изразцовые стены',
+      as_arabia: 'Шейхство дюн|Море песка|Бесконечные золотые дюны, медленный караван верблюдов и зелёные пальмы вокруг спрятанного колодца.|Песчаная буря пустыни|Глиняные дома-башни · песчаник',
+      as_mongolia: 'Каганат вечного неба|Край тысячи холмов|Огромное синее небо над зелёными холмами, белые войлочные юрты и вольные кони.|Пыльные вихри|Каменные обо · серые скалы',
+      as_siberia: 'Вольные земли тайги|Великое глубокое озеро|Тёмная тайга до горизонта вокруг озера, такого чистого, что сквозь лёд видно камни на дне.|Таёжная метель и северное сияние|Ледяные торосы · мёрзлые бревенчатые балки',
+      as_hindustan: 'Махараджество великих рек|Речная равнина дворцов|Дворцы с белыми куполами стоят над широкой медленной рекой, а в тёплой дымке кружат коршуны.|Муссонный ливень|Башни из песчаника · дворцовые балконы',
+      as_spice: 'Королевство пряного берега|Заводи и чайные холмы|Кокосовые пальмы склоняются над зелёными заводями, а расписные башни храмов поднимаются над чайными холмами.|Тропическая гроза|Расписные башни храмов · лианы джунглей',
+      as_lotus: 'Остров тихого лотоса|Остров святилищ-колоколов|Белые святилища в форме колокола, пруды с лотосами и монахи в шафрановых одеждах, идущие Путём тихого лотоса.|Муссон и лепестки лотоса|Святилища-колокола · шафрановые ткани',
+      as_snows: 'Королевство высоких снегов|Крыша мира|Самые высокие вершины на свете, монастыри на скалах и молитвенные флажки, хлопающие в разреженном воздухе.|Высокогорный снег|Башни монастырей · ледяные скалы',
+      as_spires: 'Королевство золотых шпилей|Храмовая река|Золотые шпили, крыши из оранжевой черепицы и длинные лодки на бурой реке под пальмами.|Муссонный дождь|Золотые шпили · крыши храмов',
+      as_coast: 'Королевство туманного берега|Залив каменных башен|Тысячи известняковых башен стоят в туманном зелёном заливе, а рисовые террасы взбираются в горы.|Тайфун|Известняковые башни · скалы в джунглях',
+      as_isles: 'Союз пряных островов|Вулканические острова|Дымящиеся вулканы, зелёные рисовые террасы и крыши храмов, сложенные башнями из чёрной соломы.|Ливень в джунглях|Многоярусные крыши храмов · корни баньяна',
+      as_jade: 'Империя нефрита и шёлка|Река зелёных вершин|Крутые зелёные вершины поднимаются из тумана, а красная пагода смотрит на медленную реку внизу.|Туманный дождь|Пагоды · вершины в тумане',
+      as_mornings: 'Великое королевство тихих утр|Долина дворцов|Синие горные хребты, кривые сосны и дворцовые крыши с мягко изогнутыми карнизами.|Горный шквал и листопад|Каменные пагоды · расписные карнизы',
+      as_kamchatka: 'Край дымящихся вершин|Вулканическая тундра|Снежные вулканы дымят над ледяной тундрой, а олени идут вдоль замёрзшего берега.|Ледяная буря и северное сияние|Вулканические шпили · ледяные карнизы',
+      oc_west: 'Содружество южного солнца|Красная глушь|Красная земля, белые эвкалипты и солнце такое жаркое, что горизонт дрожит.|Красная пыльная буря|Полосатые каменные купола · красные скалы',
+      oc_east: 'Республика синих хребтов|Долины синих гор|Глубокие долины эвкалиптов, которые издалека кажутся синими, и высокие скалы из песчаника.|Летняя гроза|Эвкалипты · скалы из песчаника',
+      oc_north: 'Земля крокодиловых рек|Тропические болота|Красные скалы, водопады в сезон дождей и медленные реки, где в иле ждут крокодилы.|Гроза сезона дождей|Термитники · скалы с водопадами',
+      oc_nz: 'Острова папоротников и ледников|Ледниковые долины|Острые снежные пики, голубые ледники и зелёные холмы, полные овец, над холодным озером.|Южный шторм|Древовидные папоротники · ледниковый лёд',
+      oc_pacific: 'Лагунные острова|Затерянные атоллы|Коралловые лагуны, пальмовые острова и каноэ с плетёными парусами, далеко от всех карт.|Тропический шквал|Резные столбы · пальмовые листья' },
+    lt: {
+      ottoman: 'Sąsiaurių sultonatas|Akmeninių kaminų plynaukštė|Akmeniniai kaminai, spalvotas stiklas ir smėlio siena.|Smėlio audra|Akmeniniai kaminai · mozaikiniai žibintai',
+      japan: 'Aušros imperija|Saulėtekio salos|Žibintai siūbuoja, skrenda žiedlapiai, o jūra stojasi piestu.|Taifūnas ir žiedlapiai|Pagodos · popieriniai žibintai',
+      as_steppe: 'Vėjų chanatas|Begalinė stepė|Geltona žolė linksta nuo vėjo, kuris niekada nenurimsta, o arklių bandos bėga į horizontą.|Stepės audra|Seni akmeniniai sargai · vėjo nugairintos uolos',
+      as_turkestan: 'Mėlynųjų kupolų emyratas|Miestas prie seno kelio|Žydri kupolai, aukšti minaretai ir tuopos prie vandens kanalų po sausais kalnais.|Dulkių vėjas|Minaretai · koklių portalai',
+      as_persia: 'Sodų šachatas|Sodų oazė|Kiparisai, ilgi mėlyni baseinai ir vėjo bokštai, kurie gaudo vėją, kad namuose būtų vėsu.|Smėlio audra|Vėjo bokštai · koklių sienos',
+      as_arabia: 'Kopų šeichatas|Smėlio jūra|Begalinės auksinės kopos, lėtas kupranugarių karavanas ir žalios palmės aplink paslėptą šulinį.|Dykumos smėlio audra|Moliniai bokštai-namai · smiltainis',
+      as_mongolia: 'Amžinojo dangaus kaganatas|Tūkstančio kalvų kraštas|Didžiulis mėlynas dangus virš žalių kalvų, baltos veltinio jurtos ir laisvai besiganantys arkliai.|Dulkių sūkuriai|Akmenų krūvos · pilkos uolos',
+      as_siberia: 'Laisvosios taigos žemės|Didysis gilus ežeras|Tamsi taiga iki horizonto aplink ežerą, tokį skaidrų, kad pro ledą matyti dugno akmenys.|Taigos pūga ir pašvaistė|Ledo grūstys · sušalę rąstai',
+      as_hindustan: 'Didžiųjų upių maharadžija|Rūmų upių lyguma|Rūmai baltais kupolais stovi virš plačios lėtos upės, o šiltoje miglelėje suka ratus peslės.|Musoninė liūtis|Smiltainio bokštai · rūmų balkonai',
+      as_spice: 'Prieskonių kranto karalystė|Užutėkiai ir arbatos kalvos|Kokoso palmės linksta virš žalių užutėkių, o tapyti šventyklų bokštai kyla virš arbatos kalvų.|Atogrąžų perkūnija|Tapyti šventyklų bokštai · džiunglių lianos',
+      as_lotus: 'Ramiojo lotoso sala|Varpo šventovių sala|Baltos varpo formos šventovės, lotosų tvenkiniai ir šafraniniais rūbais vilkintys vienuoliai, einantys Ramiojo lotoso keliu.|Musonas ir lotoso žiedlapiai|Varpo šventovės · šafraniniai audiniai',
+      as_snows: 'Aukštųjų sniegų karalystė|Pasaulio stogas|Aukščiausios pasaulio viršūnės, vienuolynai ant uolų ir maldų vėliavėlės, plazdančios retame ore.|Aukštikalnių sniegas|Vienuolynų bokštai · ledinės uolos',
+      as_spires: 'Auksinių smailių karalystė|Šventyklų upė|Auksinės smailės, oranžinių čerpių stogai ir ilgos valtys rudoje upėje po palmėmis.|Musoninis lietus|Auksinės smailės · šventyklų stogai',
+      as_coast: 'Ūkanotos pakrantės karalystė|Akmeninių bokštų įlanka|Tūkstančiai klintinių bokštų stovi ūkanotoje žalioje įlankoje, o ryžių terasos kopia į kalnus.|Taifūnas|Klintiniai bokštai · džiunglių uolos',
+      as_isles: 'Prieskonių salų sąjunga|Ugnikalnių salos|Rūkstantys ugnikalniai, žalios ryžių terasos ir šventyklų stogai, sukrauti bokštais iš juodų šiaudų.|Džiunglių liūtis|Pakopiniai šventyklų stogai · banjano šaknys',
+      as_jade: 'Nefrito ir šilko imperija|Žaliųjų viršūnių upė|Statūs žali kalnai kyla iš rūko, o raudona pagoda žiūri į lėtą upę apačioje.|Rūkuotas lietus|Pagodos · rūke paskendusios viršūnės',
+      as_mornings: 'Ramių rytų didžioji karalystė|Rūmų slėnis|Mėlyni kalnagūbriai, kreivos pušys ir rūmų stogai švelniai užlenktais kraštais.|Kalnų škvalas ir krintantys lapai|Akmeninės pagodos · tapyti karnizai',
+      as_kamchatka: 'Rūkstančių viršūnių kraštas|Ugnikalnių tundra|Snieguoti ugnikalniai rūksta virš ledinės tundros, o elniai eina palei užšalusį krantą.|Ledinė audra ir pašvaistė|Vulkaninės smailės · ledo karnizai',
+      oc_west: 'Pietų saulės sandrauga|Raudonoji dykynė|Raudona žemė, balti eukaliptai ir tokia karšta saulė, kad horizontas virpa.|Raudonų dulkių audra|Dryžuoti uolų kupolai · raudonos uolos',
+      oc_east: 'Mėlynųjų kalnagūbrių respublika|Mėlynųjų kalnų slėniai|Gilūs eukaliptų slėniai, iš toli atrodantys mėlyni, ir aukštos smiltainio uolos.|Vasaros perkūnija|Eukaliptai · smiltainio uolos',
+      oc_north: 'Krokodilų upių žemė|Atogrąžų pelkės|Raudonos uolos, kriokliai lietaus sezonu ir lėtos upės, kur dumble tyko krokodilai.|Lietaus sezono audra|Termitų kalvos · uolos su kriokliais',
+      oc_nz: 'Paparčių ir ledynų salos|Ledynų slėniai|Aštrios snieguotos viršūnės, mėlyni ledynai ir žalios kalvos, pilnos avių, virš šalto ežero.|Pietų audra|Medžių paparčiai · ledyno ledas',
+      oc_pacific: 'Lagūnų salos|Pasislėpę atolai|Koralinės lagūnos, palmių salos ir kanojos pintomis burėmis, toli nuo visų žemėlapių.|Atogrąžų škvalas|Raižyti stulpai · palmių lapai' },
+  };
+  // the old translations of these two regions used real country names: drop them, then add the v1.10 texts
+  for (const l of Object.keys(L10N)) { const d = L10N[l]; if (d.r) { delete d.r.ottoman; delete d.r.japan; } if (R110[l]) d.r = Object.assign(d.r || {}, R110[l]); }
+  I18N.en.secretHint = 'Buy every other region of Oceania to find these islands.';
+  I18N.ru.secretHint = 'Купите все остальные регионы Океании, чтобы найти эти острова.';
+  I18N.lt.secretHint = 'Nusipirkite visus kitus Okeanijos regionus, kad rastumėte šias salas.';
+  if (L10N.ru) L10N.ru.p = Object.assign(L10N.ru.p || {}, {
+    kz_tulpar: 'Назван в честь крылатого коня из старых песен: спокойный учебный самолёт, которому не страшен степной ветер.',
+    kz_qyran: '«Беркут»: коричневый с золотом, построен для охотничьих гонок над открытой степью.',
+    kz_boran: '«Буран» возил муку и войлок на зимние стоянки, когда туда не мог добраться ни один всадник.',
+    kz_argamak: 'Назван в честь самой быстрой породы лошадей: тонкий гонщик, который летит по ветру и никогда против него.',
+    kz_sunqar: '«Сокол» крутится и пикирует на каждой летней ярмарке, пока внизу скачут всадники.',
+    kz_keruen: '«Караван»: два мотора и тёплая кабина. Он возит торговцев через долгую сухую степь.',
+    tk_bulbul: '«Соловей»: маленький голубой учебный самолёт, чей мотор поёт над садами города куполов.',
+    tk_lochin: '«Сокол»: бирюзовый с золотом, он выиграл гонку между двумя великими городами голубых куполов.',
+    tk_ipak: '«Шёлк» пролетел старую торговую дорогу за три дня. Караванам на это нужно было три месяца.',
+    tk_tuya: '«Верблюд» медленный и терпеливый и может увезти целый базарный прилавок дынь.',
+    tk_anor: '«Гранат»: маленький красный парасоль для коротких перелётов между сельскими базарами.',
+    tk_laylak: '«Аист»: белый, с чёрными кончиками крыльев, быстрый и спокойный над речными долинами.',
+    pe_toti: '«Попугай»: зелёный с красным носом. С него начинает каждый молодой пилот страны садов.',
+    pe_shahin: '«Сокол»: тёмно-зелёный с золотом, он мчится над солёной пустыней на рассвете, пока не началась жара.',
+    pe_homa: 'Назван в честь птицы удачи из старых сказок: спокойный туристический самолёт для перелётов через высокое плато.',
+    pe_farsh: '«Ковёр»: его корпус расписан красным и синим узором, как ковёр-самолёт из сказки.',
+    pe_golnar: '«Цветок граната»: ярко-красный, он крутит петли над розовыми садами на весеннем празднике.',
+    pe_simorgh: 'Назван в честь великой птицы из легенды: золотисто-зелёный гонщик, гордость шахской авиаярмарки.',
+    ar_hudhud: '«Удод»: песочного цвета, с полосатым хохолком на носу. Мягкий учебный самолёт для школы в оазисе.',
+    ar_saqr: '«Сокол»: белый с золотом, он летает над дюнами в великом соколином кубке.',
+    ar_jamal: '«Верблюд» возит воду, финики и почту к дальним колодцам и никогда не жалуется на жару.',
+    ar_ghazal: '«Газель»: лёгкая, быстрая и бледно-золотая, она прыгает с вершины одной дюны на другую.',
+    ar_rih: '«Ветер» прилетает раньше собственного звука и оставляет за собой длинный песчаный след.',
+    ar_najm: '«Звезда» летала ночью над пустыми песками, и путь ей указывали только звёзды.',
+    mn_takhi: '«Дикий конь»: короткий, крепкий и коричневый, садится на любой ровный кусок степи.',
+    mn_burged: '«Орёл»: небесно-голубой с белыми крыльями, он кружит высоко над бескрайней травой.',
+    mn_ger: 'Назван в честь круглой войлочной юрты: он может перевезти на новые пастбища целый дом вместе с печкой.',
+    mn_khulan: '«Кулан» быстро бежит через каменистую пустыню и останавливается только перед бурей.',
+    mn_shonkhor: '«Сокол»: белый и стремительный, он выиграл долгую гонку от озёр до пустыни.',
+    mn_naadam: 'Построен для летних игр: катает зрителей над скачками, лучниками и борцами.',
+    sb_sobol: '«Соболь»: тёмно-коричневый и тихий учебный самолёт на лыжах для заснеженных полян.',
+    sb_glukhar: '«Глухарь»: чёрный с красной бровью на капоте, громкий и быстрый над тайгой.',
+    sb_nerpa: '«Нерпа»: серая летающая лодка, живущая на великом глубоком озере, где вода прозрачна, как стекло.',
+    sb_sokhaty: '«Сохатый»: большой, бурый и на лыжах, он возит брёвна, меха и почту между лесными деревнями.',
+    sb_taimen: 'Назван в честь большой речной рыбы: зелёный гидроплан, который выпрыгивает из воды, как его тёзка.',
+    sb_kedrovka: '«Кедровка»: коричнево-белая, построена, чтобы без посадки пролететь тысячу вёрст леса.',
+    hi_tota: '«Попугайчик»: ярко-зелёный и очень болтливый учебный самолёт речных равнин.',
+    hi_baaz: '«Ястреб»: фиолетовый с золотом, он пролетел всю великую реку за один день.',
+    hi_hathi: '«Слон»: серый, огромный и добрый. Возит гостей на свадьбы, ткани и сладости между речными городами.',
+    hi_mor: '«Павлин»: сине-зелёный, с крыльями, расписанными как перья, он танцует над дворцовыми садами.',
+    hi_sarus: '«Журавль»: серый с красной головой, мягко садится на широкие медленные реки.',
+    hi_garuda: 'Назван в честь царя птиц из старых сказаний: золотой гонщик, быстрый, как муссонный ветер.',
+    dr_kili: '«Попугай»: зелёный с красным клювом, первый самолёт многих молодых пилотов пряного берега.',
+    dr_puli: '«Тигр»: оранжевый с чёрными полосами, он мчится низко над чайными холмами и джунглями.',
+    dr_vallam: 'Назван в честь длинных речных лодок: возит людей по зелёным заводям и лагунам.',
+    dr_yaanai: '«Слон»: медленный и сильный, он доставляет в порт перец, чай и кардамон.',
+    dr_milagu: '«Перец»: маленький, чёрный и вспыльчивый, самый быстрый на всём берегу.',
+    dr_kaakkai: '«Ворона»: чёрная, умная и дешёвая в полёте, она возит письма между храмовыми городами.',
+    cy_gira: '«Попугай»: зелёный учебный самолёт, который учится летать над рисовыми полями вокруг святилищ-колоколов.',
+    cy_monara: '«Павлин» показывает свой расписной хвост на Празднике фонарей, когда монахи зажигают десять тысяч ламп.',
+    cy_handa: '«Луна»: бледный и тихий, он возит паломников к островному святилищу в полнолуние.',
+    cy_ali: '«Слон»: шафрановый с бордовым, как одежды монахов, он возит чай с холмов в гавань.',
+    cy_nelum: 'Розово-белый. Его пилоты говорят, что Путь тихого лотоса научил их летать спокойно и быстро.',
+    cy_diya: '«Вода»: маленькая летающая лодка, которая прыгает между рыбацкими деревнями на сваях.',
+    tb_dzo: 'Назван в честь лохматых горных коров: медленный и сильный, он взбирается туда, где воздух разрежен.',
+    tb_khyung: 'Назван в честь рогатого орла из старых сказаний: сине-серый с золотом, он мчится между самыми высокими монастырями.',
+    tb_yak: '«Як» возит соль, масло и ячмень через перевалы выше облаков.',
+    tb_senge: '«Снежный лев»: белый, с бирюзовой гривой на капоте, он играет с горными ветрами.',
+    tb_lungta: 'Назван в честь ярких флажков, что трепещут на каждом перевале. Он уносит их пожелания далеко за вершины.',
+    tb_ri: '«Гора»: белый гонщик, построенный для рекорда высоты над вечными снегами.',
+    th_nok: '«Птичка»: золотисто-кремовый учебный самолёт речной школы рядом с храмом.',
+    th_hong: '«Золотой лебедь»: золотой с бордовым, как королевские барки, он мчится вдоль реки.',
+    th_chang: '«Слон»: серый и сильный, он спускает с холмов брёвна тика и мешки с рисом.',
+    th_pla: '«Рыба» садится на каналы плавучего рынка и рулит между лодками.',
+    th_mali: '«Жасмин»: белый с зелёным носом, двухместный самолёт для прогулок над крышами храмов.',
+    th_krut: 'Назван в честь человека-птицы из старых легенд: золотой гонщик, сияющий, как шпиль храма.',
+    vn_en: '«Ласточка»: маленькая и тёмно-синяя, она учится летать между туманными каменными башнями залива.',
+    vn_rong: '«Дракон»: нефритово-зелёный с золотым хвостом, он мчится вдоль берега, будто только что поднялся из моря.',
+    vn_trau: '«Буйвол»: медленный, серый и неутомимый, он возит рис с горных террас к берегу.',
+    vn_thuyen: '«Лодка»: на носу нарисованы глаза, как у рыбацких лодок, чтобы она всегда находила дорогу домой.',
+    vn_hac: '«Журавль»: белый с чёрными кончиками крыльев, он танцует над рисовыми террасами в горах.',
+    vn_sen: '«Лотос»: розово-нефритовый гидроплан, скользящий над заливом на рассвете.',
+    id_kancil: 'Назван в честь оленька из старых сказок: маленький и хитрый учебный самолёт, который перехитрит любой боковой ветер.',
+    id_elang: '«Орёл»: коричневый с белой головой, он облетает длинную цепь вулканических островов.',
+    id_penyu: '«Морская черепаха»: зелёная и круглая, плывёт от острова к острову и никогда не спешит.',
+    id_rangkong: '«Птица-носорог»: чёрно-белая, с большим жёлтым носом, возит гвоздику и мускатный орех в гавани.',
+    id_cendrawasih: '«Райская птица»: золотая с красным, самый красивый гонщик на островах.',
+    id_pinisi: 'Назван в честь высоких деревянных парусников: гидроплан, который обгоняет пассаты между островами.',
+    ch_yan: '«Дикий гусь»: серо-голубой и терпеливый, первый самолёт лётной школы у речных ущелий.',
+    ch_long: '«Дракон»: чернильно-синий с нефритовыми крыльями, чемпион гонки фонарей.',
+    ch_feng: '«Феникс»: красный с золотом, он долетел от дальнего запада империи до восточного моря.',
+    ch_xiongmao: '«Панда»: чёрно-белый, круглый и спокойный, он вывозит чай и бамбук из туманных гор.',
+    ch_jinyu: '«Золотая рыбка»: оранжево-белая летающая лодка для рек и тихих озёр.',
+    ch_he: '«Журавль»: белый с красной шапочкой, медленно крутит петли над пагодами и зелёными вершинами.',
+    gk_kkachi: '«Сорока»: чёрно-белая, говорят, приносит добрые вести в каждую деревню, где приземлится.',
+    gk_horangi: '«Горный тигр»: оранжевый с чёрными полосами, он мчится вдоль скалистых хребтов.',
+    gk_geobuk: '«Черепаха»: назван в честь старинных бронированных кораблей, спина расписана как панцирь.',
+    gk_hak: '«Журавль»: белый со сливовым, он медленно поднимается над горными храмами в утреннем тумане.',
+    gk_maehwa: '«Цветок сливы»: бледно-розовый двухместный самолёт для прогулок над дворцовыми садами ранней весной.',
+    gk_haetae: 'Назван в честь похожего на льва стража старых дворцов: сливовый гонщик, который удерживает лидерство до финиша.',
+    km_olen: '«Олень»: коричнево-белый, на лыжах, он учит молодых пилотов летать над замёрзшей тундрой.',
+    km_orlan: '«Орлан»: тёмно-коричневый с белыми крыльями, охотится за ветром вдоль вулканического берега.',
+    km_morzh: '«Морж»: тяжёлый и серый, он работает среди льдин и никогда не спешит.',
+    km_kit: '«Кит»: большой и серо-синий, он возит припасы к оленьим стойбищам через ледяную тундру.',
+    km_lisa: '«Лиса»: ярко-рыжая, быстрая и хитрая, она проскальзывает между дымящимися вершинами.',
+    km_kaira: '«Кайра»: чёрно-белая, ныряет к морю и снова взлетает из волн.',
+    ea_rosella: 'Красный, синий и жёлтый, как попугай розелла: весёлый учебный самолёт над эвкалиптовыми долинами.',
+    ea_lyrebird: 'Повторит любой трюк, который увидит, как птица-лира повторяет каждый звук в лесу.',
+    ea_koala: 'Серый, круглый и сонный: медленный грузовой самолёт, который возит лес и шерсть через синие хребты.',
+    ea_possum: 'Маленький серый двухместный самолёт, который лучше всего летает в сумерках, как зверёк, в честь которого он назван.',
+    ea_wattle: 'Ярко-золотой, как весенний цвет акации, самый быстрый гонщик восточного берега.',
+    ea_pelican: 'Белая летающая лодка с большим жёлтым носом, которая садится на прибрежные лагуны.',
+    nz_kiwi: 'Назван в честь птицы, которая совсем не умеет летать, и пилотам это кажется очень смешным. Самолёт летает отлично.',
+    nz_kea: 'Назван в честь горного попугая: зелёный с оранжевым под крыльями, дерзкий и быстрый в альпийском ветре.',
+    nz_tui: 'Тёмно-зелёный с белым хохолком на носу, он поёт и кувыркается над папоротниковыми лесами.',
+    nz_albatross: 'Белый, с длинными крыльями, построен, чтобы без посадки пересечь холодный южный океан.',
+    nz_takahe: 'Сине-зелёный с красным носом: тяжёлый, медленный и очень редкий, как и сама птица.',
+    nz_kereru: '«Лесной голубь»: зелёно-белый, садится на ледниковые озёра у подножия гор.',
+    na_brolga: 'Серый с красной головой, как танцующий журавль, учебный самолёт для плоских мокрых равнин.',
+    na_jabiru: 'Чёрно-белый и длинноногий, как аист, он летает над широким тропическим севером.',
+    na_croc: 'Зелёная летающая лодка с длинной мордой, своя в мутных реках и мангровых зарослях.',
+    na_barra: 'Серебристый, как большая речная рыба, он выпрыгивает из воды на старте каждой гонки.',
+    na_frillneck: 'Назван в честь ящерицы, которая раскрывает широкий воротник, когда злится. Характер у него такой же.',
+    na_termite: 'Красно-бурый, как высокие термитники, он возит припасы на скотоводческие фермы в сезон дождей.',
   });
 }
 
@@ -4238,13 +4983,18 @@ function stormBackdrop(wx, e) {
 // ---- Background life (v1.5): now and then something typical of the region crosses the far sky, in calm weather only
 const AMBIENT = { cliffs: 'gulls', france: 'balloon', germany: 'zeppelin', uk: 'gulls', austria: 'eagle', poland: 'bullfinches', italy: 'swallows', russia: 'cranes', lithuania: 'storks', ottoman: 'pigeons', usa: 'stunt', africa: 'flamingos', japan: 'whitecranes', af_coast: 'gulls', af_dunes: 'eagle', af_river: 'storks', af_sahel: 'swallows', af_jungle: 'parrots', af_cape: 'gulls',
   france: 'swallows', lace: 'balloon', netherlands: 'storks', celtic: 'gulls', spain: 'eagle', greece: 'gulls', balkans: 'swallows', finland: 'cranes', ukraine: 'storks', scandinavia: 'gulls', georgia: 'eagle', iceland: 'gulls' };
-const FLOCK = { gulls: 4, bullfinches: 6, swallows: 5, cranes: 7, storks: 3, pigeons: 6, flamingos: 6, whitecranes: 4, parrots: 5 };
+const FLOCK = { gulls: 4, bullfinches: 6, swallows: 5, cranes: 7, storks: 3, pigeons: 6, flamingos: 6, whitecranes: 4, parrots: 5, vultures: 3, kites: 3, geese: 7, hornbills: 3, cockatoos: 6, albatross: 1, ravens: 3, egrets: 4, frigates: 2 };
+// v1.10: every region gets birds that live in its climate (no gulls over the desert, no storks in the winter taiga)
+Object.assign(AMBIENT, { russia: 'ravens', finland: 'ravens', poland: 'bullfinches', africa: 'vultures', af_dunes: 'vultures', af_sahel: 'kites', ottoman: 'kites', japan: 'whitecranes',
+  as_steppe: 'eagle', as_turkestan: 'swallows', as_persia: 'pigeons', as_arabia: 'vultures', as_mongolia: 'cranes', as_siberia: 'geese', as_hindustan: 'kites', as_spice: 'parrots', as_lotus: 'egrets',
+  as_snows: 'vultures', as_spires: 'hornbills', as_coast: 'egrets', as_isles: 'hornbills', as_jade: 'whitecranes', as_mornings: 'geese', as_kamchatka: 'ravens',
+  oc_west: 'cockatoos', oc_east: 'cockatoos', oc_north: 'egrets', oc_nz: 'albatross', oc_pacific: 'frigates' });
 let amb = null, ambT = 4;
 function updateAmbient(dt) {
   if (amb) { amb.t += dt; amb.x += amb.vx * dt; amb.y += amb.vy * dt; if (amb.x < -260) amb = null; return; }
   if ((ambT -= dt) > 0 || G.weather > 1.2) return;
   ambT = rnd(8, 16); const kind = AMBIENT[G.region.id];
-  const speed = { balloon: -28, zeppelin: -42, eagle: -55, stunt: -60, swallows: -170, storks: -70, cranes: -80, whitecranes: -75 }[kind] || -110;
+  const speed = { balloon: -28, zeppelin: -42, eagle: -55, stunt: -60, swallows: -170, storks: -70, cranes: -80, whitecranes: -75, vultures: -45, kites: -60, geese: -95, hornbills: -90, cockatoos: -120, albatross: -70, ravens: -100, egrets: -80, frigates: -50 }[kind] || -110;
   amb = { kind, x: W + 120, y: rnd(90, H * .38), vx: speed, vy: kind === 'balloon' ? -6 : 0, t: 0, n: FLOCK[kind] || 1 };
 }
 function ambBird(c, x, y, s, f, col, w = 1.6) {   // a bird seen from afar: two curved wings, f = wing position
@@ -4255,8 +5005,8 @@ function drawAmbient() {
   if (!amb) return; const a = amb, t = a.t, c = ctx; c.save(); c.globalAlpha = Math.max(0, 1 - Math.max(0, G.weather - .6) * 1.2);
   for (let i = 0; i < a.n; i++) {
     const ph = t * 7 + i * 1.7, f = Math.sin(ph) * .8;
-    const vx = { cranes: [0, 1, -1, 2, -2, 3, -3][i] || 0 }[a.kind];
-    const dx = a.kind === 'cranes' ? Math.abs(vx) * 22 : i * 26 + (i % 2) * 8, dy = a.kind === 'cranes' ? vx * 14 : Math.sin(i * 2.3) * 22 + Math.sin(t * 2 + i) * 4;
+    const V = a.kind === 'cranes' || a.kind === 'geese', vx = V ? [0, 1, -1, 2, -2, 3, -3][i] || 0 : undefined;
+    const dx = V ? Math.abs(vx) * 22 : i * 26 + (i % 2) * 8, dy = V ? vx * 14 : Math.sin(i * 2.3) * 22 + Math.sin(t * 2 + i) * 4;
     const x = a.x + dx, y = a.y + dy;
     if (a.kind === 'gulls') ambBird(c, x, y, 9, f, '#f6f6f2', 2);
     else if (a.kind === 'pigeons') ambBird(c, x, y + Math.sin(t * 5 + i) * 2, 7, f, '#7c8698', 2);
@@ -4275,6 +5025,15 @@ function drawAmbient() {
     else if (a.kind === 'cranes') { ambBird(c, x, y, 10, Math.sin(t * 3 + i) * .6, '#6a6c74', 2); LN(c, [[x, y, x - 9, y + 1]], '#6a6c74', 1.4); }
     else if (a.kind === 'parrots') { const yy = y + Math.sin(t * 4 + i) * 6; ambBird(c, x, yy, 8, f, i % 2 ? '#2fa84f' : '#2a7ad8', 2.4); CI(c, x - 3, yy - 1, 2.2, '#e2473a'); LN(c, [[x, yy, x + 11, yy + 4]], '#2fa84f', 1.6); }
     else if (a.kind === 'flamingos') { ambBird(c, x, y, 9, f * .8, '#f08aa0', 2.2); LN(c, [[x, y, x - 10, y + 1], [x, y, x + 12, y + 2]], '#f08aa0', 1.2); CI(c, x - 10.5, y + 1, 1.3, '#f08aa0'); }
+    else if (a.kind === 'vultures') { const yy = y + Math.sin(t * .7 + i) * 14; ambBird(c, x, yy, 19, .12 + Math.sin(t * 1.2 + i) * .08, '#2a221c', 3.6); CI(c, x - 2, yy - 1, 2.2, '#d8c8b0'); }
+    else if (a.kind === 'kites') { const yy = y + Math.sin(t * .9 + i * 2) * 16; ambBird(c, x, yy, 13, .3 + Math.sin(t * 1.6 + i) * .15, '#5a4030', 2.4); LN(c, [[x, yy, x + 8, yy + 2], [x, yy, x + 8, yy - 2]], '#5a4030', 1.4); }
+    else if (a.kind === 'geese') { ambBird(c, x, y, 9, Math.sin(t * 4 + i) * .6, '#5a5048', 2); LN(c, [[x, y, x - 9, y]], '#2a2420', 1.6); }
+    else if (a.kind === 'hornbills') { const yy = y + Math.sin(t * 2 + i) * 6; ambBird(c, x, yy, 11, f * .7, '#1d1d1d', 2.8); PL(c, [[x - 3, yy - 2], [x - 12, yy - 1], [x - 3, yy + 1]], '#f2c230'); LN(c, [[x, yy, x + 9, yy + 1]], '#f4f1e8', 2); }
+    else if (a.kind === 'cockatoos') { const yy = y + Math.sin(t * 5 + i) * 5, col = i % 2 ? '#f4f2ec' : '#e8909a'; ambBird(c, x, yy, 8, f, col, 2.4); CI(c, x - 3, yy - 1, 2, i % 2 ? '#f2d040' : '#b8b8c0'); }
+    else if (a.kind === 'albatross') { const yy = y + Math.sin(t * .8) * 20; ambBird(c, x, yy, 26, .08 + Math.sin(t) * .05, '#f6f6f2', 2.4); LN(c, [[x - 26, yy - 2, x - 18, yy - 1.4], [x + 26, yy - 2, x + 18, yy - 1.4]], '#2a2a2a', 2.4); }
+    else if (a.kind === 'ravens') { const yy = y + Math.sin(t * 3 + i) * 7; ambBird(c, x, yy, 10, f * .8, '#16161a', 2.6); PL(c, [[x, yy], [x + 8, yy - 2], [x + 8, yy + 2]], '#16161a'); }
+    else if (a.kind === 'egrets') { const yy = y + Math.sin(t * 2 + i) * 5; ambBird(c, x, yy, 11, Math.sin(t * 3 + i) * .5, '#f8f8f4', 2.4); LN(c, [[x, yy, x + 12, yy + 2]], '#2a2a2a', 1); CI(c, x - 4, yy - 2, 1.6, '#f8f8f4'); }
+    else if (a.kind === 'frigates') { const yy = y + Math.sin(t * .6 + i) * 22; ambBird(c, x, yy, 20, .35, '#1a1a22', 2.2); LN(c, [[x, yy, x + 12, yy + 4], [x, yy, x + 12, yy - 1]], '#1a1a22', 1.2); CI(c, x - 2, yy + 1, 1.8, '#d8322a'); }
     else if (a.kind === 'eagle') { const yy = y + Math.sin(t * .8) * 18; ambBird(c, x, yy, 22, .25 + Math.sin(t * 1.5) * .15, '#4a3624', 3.2); c.fillStyle = '#f4f1e8'; c.beginPath(); c.ellipse(x - 3, yy - 1, 3, 2, 0, 0, TAU); c.fill(); }
     else if (a.kind === 'balloon') {
       const cols = ['#d8322a', '#f2c230', '#2a55b8', '#f4f1e8'];
@@ -4354,7 +5113,7 @@ function draw() {
 // =====================================================================
 const $ = id => document.getElementById(id);
 let quitOpen = false, screenId = 'menu', storeTab = 'planes', planeFilter = 'all', planeCont = 'all', boomCards = [], trailCards = [];
-const NO_SOUND_BTN = new Set(['store', 'levels', 'settings', 'tutorial', 'debug', 'world', 'africa', 'europe', 'hangarScr']);
+const NO_SOUND_BTN = new Set(['store', 'levels', 'settings', 'tutorial', 'debug', 'world', 'africa', 'europe', 'asia', 'oceania', 'hangarScr']);
 // long translations: shrink a button's text until it fits on one line
 function fitButtons(root) { root.querySelectorAll('.btn, .tabs button, .toggle').forEach(b => { b.style.fontSize = ''; let fs = parseFloat(getComputedStyle(b).fontSize), guard = 0; while (b.scrollWidth > b.clientWidth + 1 && fs > 11 && guard++ < 40) { fs -= 1; b.style.fontSize = fs + 'px'; } }); }
 function show(id) { screenId = id; document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (document.activeElement) document.activeElement.blur(); $('btnSound').style.display = NO_SOUND_BTN.has(id) ? 'none' : ''; const el = id && $(id); if (el) { addIcons(el); fitButtons(el); } }
@@ -4369,7 +5128,7 @@ function applyLang() {
 }
 const coinTag = '<canvas class="coin-ic" width="44" height="44"></canvas>';
 function paintCoins(root = document) { root.querySelectorAll('canvas.coin-ic').forEach(cv => { const c = cv.getContext('2d'); c.clearRect(0, 0, 44, 44); drawCoin(c, 22, 22, 20, 0); }); }
-function refreshMoney() { for (const id of ['menuCoins', 'storeCoins', 'levelCoins', 'ovTotal', 'worldCoins', 'afCoins', 'euCoins', 'hangarCoins']) $(id).textContent = save.coins; $('menuBest').textContent = save.best; $('btnSound').textContent = save.sound ? '♪' : '♪̸'; $('btnSound').classList.toggle('off', !save.sound); }
+function refreshMoney() { for (const id of ['menuCoins', 'storeCoins', 'levelCoins', 'ovTotal', 'worldCoins', 'afCoins', 'euCoins', 'asCoins', 'ocCoins', 'hangarCoins']) $(id).textContent = save.coins; $('menuBest').textContent = save.best; $('btnSound').textContent = save.sound ? '♪' : '♪̸'; $('btnSound').classList.toggle('off', !save.sound); }
 function toMenu() { save.region = playable(save.region) ? save.region : FIRST_REGION; reset(); G.state = 'menu'; refreshMoney(); show('menu'); Sound.play('menu'); }
 function startGame() { reset(); G.state = 'ready'; show(null); Sound.play(G.region.id); }
 function showOver() { $('ovRegion').textContent = tRegion(G.region).name; $('ovScore').textContent = G.score; $('ovBest').textContent = save.bests[G.region.id] || 0; $('ovCoins').textContent = G.runCoins; $('ovNew').textContent = G.newBest && G.score > 0 ? T('newRecord') : ''; drawChart(); refreshMoney(); show('over'); }
@@ -4640,7 +5399,7 @@ function drawWorldBase() {
   c.strokeStyle = 'rgba(90,64,30,.3)'; c.lineWidth = .6; for (let a = 0; a < 360; a += 30) { const [x, y] = polar(a, 40, HP); LN(c, [[HP.cx, HP.cy, x, y]], 'rgba(90,64,30,.3)', .6); } for (const la of [50, 60, 70, 80]) { c.beginPath(); c.arc(HP.cx, HP.cy, Math.hypot(...polar(0, la, HP).map((v, i) => v - [HP.cx, HP.cy][i])), 0, TAU); c.stroke(); }
   const pp = {}; for (const k of Object.keys(GEO)) { const P = new Path2D(); for (const ring of GEO[k]) { const q = clipHP(ring, 0, -1, -36); if (q.length > 2) ringPath(P, q, polar, HP); } pp[k] = P; } paintLand(c, pp); c.restore(); rim(c, HP);
   mapLabel(c, 'POLUS ARCTICUS', HP.cx, HP.cy + HP.r + 20, 10, '#3a2a18');
-  mapLabel(c, T('europe'), ...wlab('eu'), 15, '#8e2a1e'); mapLabel(c, T('africaC'), ...wlab('af'), 19, '#8e2a1e'); mapLabel(c, T('asia'), ...wlab('as'), 20); mapLabel(c, T('america'), ...wlab('am'), 15); mapLabel(c, T('oceania'), ...wlab('oc'), 13);
+  mapLabel(c, T('europe'), ...wlab('eu'), 15, '#8e2a1e'); mapLabel(c, T('africaC'), ...wlab('af'), 19, '#8e2a1e'); mapLabel(c, T('asia'), ...wlab('as'), 20, '#8e2a1e'); mapLabel(c, T('america'), ...wlab('am'), 15); mapLabel(c, T('oceania'), ...wlab('oc'), 13, '#8e2a1e');
   cartouche(c, 66, 668); compass(c, 438, 600, 24);
   c.strokeStyle = '#3a2a18'; c.lineWidth = 3; c.strokeRect(6, 6, 468, 708); c.lineWidth = 1; c.strokeRect(11, 11, 458, 698);
   return cv;
@@ -4654,8 +5413,8 @@ function tinyPlane(c, x, y, hd, s, t) { c.save(); c.translate(x, y); c.rotate(hd
 function animateWorld(dt) {
   worldT += dt; soonT = Math.max(0, soonT - dt);
   const c = $('worldCv').getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); if (!worldBase) worldBase = drawWorldBase(); c.drawImage(worldBase, 0, 0, 480, 720);
-  c.save(); c.clip(disk(HE)); c.globalAlpha = .45 + .35 * Math.sin(worldT * 3); c.strokeStyle = '#8e2a1e'; c.lineWidth = 3.4; c.stroke(WPATH.E.eu); c.stroke(WPATH.E.af); c.restore();
-  for (const [k, rot] of [['as', .1], ['am', -.1], ['oc', .08]]) { const [x, y] = wlab(k); stamp(c, x, y + 18, T('soon'), rot, soonWho === k ? soonT : 0); }
+  c.save(); c.clip(disk(HE)); c.globalAlpha = .45 + .35 * Math.sin(worldT * 3); c.strokeStyle = '#8e2a1e'; c.lineWidth = 3.4; c.stroke(WPATH.E.eu); c.stroke(WPATH.E.af); c.stroke(WPATH.E.as); c.stroke(WPATH.E.oc); c.restore();
+  for (const [k, rot] of [['am', -.1]]) { const [x, y] = wlab(k); stamp(c, x, y + 18, T('soon'), rot, soonWho === k ? soonT : 0); }
   const [ox, oy] = stereo(16, 30, HE), a = worldT * .8, X = k => ox + Math.cos(a - k) * 52, Y = k => oy + Math.sin(a - k) * 92;
   for (let k = 1; k <= 8; k++) CI(c, X(k * .09), Y(k * .09), 1.6, 'rgba(142,42,30,.55)');
   tinyPlane(c, X(0), Y(0), Math.atan2(Math.cos(a) * 92, -Math.sin(a) * 52), .42, worldT * 40);
@@ -4667,7 +5426,7 @@ $('worldCv').addEventListener('click', e => {
   for (const [H, side] of [[HE, 'E'], [HW, 'W']]) {
     if (!hitCtx.isPointInPath(disk(H), x, y)) continue;
     const k = ['eu', 'af', 'as', 'oc', 'am'].find(q => hitCtx.isPointInPath(WPATH[side][q], x, y));
-    if (k === 'eu') openEurope(); else if (k === 'af') openAfrica(); else if (k) comingSoon(k);
+    if (k === 'eu') openEurope(); else if (k === 'af') openAfrica(); else if (k === 'as') openAsia(); else if (k === 'oc') openOceania(); else if (k) comingSoon(k);
   }
 });
 
@@ -4798,13 +5557,15 @@ function animateAfrica(dt) {
   tinyPlane(c, px, py, Math.atan2(Math.cos(a) * 22, -Math.sin(a) * 32), .42, afT * 40);
 }
 function buildRegionPanel(listId, ids, id, redraw) {   // v1.8: the card under a continent map (Africa and Europe)
-  const list = $(listId), r = REGION_BY_ID[id], owned = save.regions.includes(r.id), el = card(true, owned ? '' : ' locked'), i = ids.indexOf(r.id), tr = tRegion(r);
-  list.innerHTML = ''; el.appendChild(preview(c => regionPreview(c, r), PREV_H));
+  const list = $(listId), r = REGION_BY_ID[id], owned = save.regions.includes(r.id), el = card(true, owned ? '' : ' locked'), i = ids.indexOf(r.id);
+  const secret = r.secret && !owned && !ids.every(k => k === r.id || save.regions.includes(k)), tr = secret ? { name: '???', place: '', text: T('secretHint'), obs: '?', wname: '?' } : tRegion(r);   // v1.10
+  list.innerHTML = ''; el.appendChild(preview(c => { if (!secret) return regionPreview(c, r); skyGrad(c, 440, PREV_H, '#8a9aa8', '#e4e8e8'); for (let k = 0; k < 14; k++) puff(c, 20 + k * 32, 90 + Math.sin(k * 1.7) * 40, 22, 'rgba(244,246,246,.9)'); }, PREV_H));
   const info = document.createElement('div'); info.className = 'info';
   info.innerHTML = `<h3><span class="fl"></span>${i + 1}. ${tr.name}<span class="num">${tr.place}</span></h3><p class="history">${tr.text}</p><dl class="specs"><dt>${T('obstacles')}</dt><dd>${tr.obs}</dd><dt>${T('storm')}</dt><dd>${tr.wname}</dd><dt>${T('coinValue')}</dt><dd>×${r.value}</dd><dt>${T('bestScore')}</dt><dd>${save.bests[r.id] || 0}</dd></dl>`;
   if (r.flag && COUNTRIES[r.flag]) info.querySelector('.fl').appendChild(flagCanvas(r.flag));
   footer(info, r.cost, owned, false, { owned: r.cost ? T('owned') : T('free'), active: T('takeOff'), select: T('takeOff'), always: true },
     () => { save.regions.push(r.id); save.region = r.id; redraw(); buildRegionPanel(listId, ids, id, redraw); }, () => { save.region = r.id; persist(); startGame(); });
+  if (secret) { const b = info.querySelector('.buy'); b.disabled = true; info.querySelector('.need').textContent = ''; }
   el.appendChild(info); list.appendChild(el); paintCoins(list); list.scrollTop = 0;
 }
 function buildAfPanel() { buildRegionPanel('afPanel', AFRICA, afSel, () => { afBase = null; }); }
@@ -4813,6 +5574,97 @@ $('afCv').addEventListener('click', e => {
   const [x, y] = mapPoint($('afCv'), e, 480, 420), id = AFRICA.find(k => Math.hypot(ax(AF_BADGE[k][0]) - x, ay(AF_BADGE[k][1]) - y) < 18) || AFRICA.find(k => hitCtx.isPointInPath(AFP[k], x, y));
   if (id && id !== afSel) { afSel = id; buildAfPanel(); fitButtons($('afPanel')); }
 });
+
+// ---- v1.10 Asia and Oceania: old maps like Europe's. The mainland is cut into regions by nearest centre (Voronoi);
+// some regions are whole islands instead. The Lagoon Isles stay hidden in the fog until every other region of Oceania is bought.
+const PACIFIC_ISLES = [[[165.6, -14.2], [167.6, -14.8], [167.8, -16.6], [166, -16.8], [165.2, -15.4]], [[168.6, -17.6], [170.2, -17.4], [170.4, -18.8], [168.8, -19]],
+  [[176.4, -16.6], [179, -16.4], [179.4, -18.4], [176.8, -18.8]], [[173.4, -12.4], [175.2, -12.2], [175, -13.6], [173.6, -13.8]], [[180.2, -15.2], [182, -15.4], [181.6, -16.6], [180.2, -16.4]]];
+function glyph10(c, k, x, y) {
+  if (k === 'dune') { c.strokeStyle = 'rgba(160,100,40,.55)'; c.lineWidth = 1.1; c.beginPath(); c.arc(x, y + 4, 6, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); }
+  else if (k === 'dome') { c.fillStyle = 'rgba(40,140,170,.7)'; c.beginPath(); c.arc(x, y + 2, 4, Math.PI, 0); c.fill(); R(c, x - 4, y + 2, 8, 3, 0, 'rgba(150,120,80,.6)'); }
+  else if (k === 'grass') LN(c, [[x - 3, y + 3, x - 5, y - 2], [x, y + 3, x, y - 3], [x + 3, y + 3, x + 5, y - 2]], 'rgba(120,100,40,.6)', 1);
+  else if (k === 'palm') { LN(c, [[x, y + 4, x + 1, y - 3]], 'rgba(90,60,30,.7)', 1.2); for (const a of [-2.6, -1.6, -.5]) LN(c, [[x + 1, y - 3, x + 1 + Math.cos(a) * 5, y - 3 + Math.sin(a) * 3 + 2]], 'rgba(50,110,50,.75)', 1.2); }
+  else if (k === 'lotus') { for (const a of [-.6, 0, .6]) { c.save(); c.translate(x, y + 2); c.rotate(a); c.fillStyle = 'rgba(220,110,150,.7)'; c.beginPath(); c.ellipse(0, -3, 1.6, 3.4, 0, 0, TAU); c.fill(); c.restore(); } }
+  else if (k === 'spire') PL(c, [[x - 3, y + 4], [x, y - 6], [x + 3, y + 4]], 'rgba(200,150,40,.75)');
+  else if (k === 'wave') LN(c, [[x - 5, y, x - 2, y - 2], [x - 2, y - 2, x + 1, y], [x + 1, y, x + 4, y - 2]], 'rgba(40,110,140,.6)', 1.1);
+  else if (k === 'karst') { c.fillStyle = 'rgba(90,110,90,.6)'; c.beginPath(); c.ellipse(x - 2, y, 2.4, 5, 0, 0, TAU); c.ellipse(x + 3, y + 1, 2, 4, 0, 0, TAU); c.fill(); }
+  else if (k === 'fern') { LN(c, [[x - 4, y + 4, x + 4, y - 4]], 'rgba(40,90,50,.7)', 1); for (let t = -3; t <= 3; t += 2) LN(c, [[x + t, y - t, x + t - 2, y - t - 2]], 'rgba(40,90,50,.7)', .9); }
+  else if (k === 'croc') LN(c, [[x - 6, y, x + 6, y], [x - 2, y, x - 3, y + 2], [x + 2, y, x + 3, y + 2]], 'rgba(60,90,50,.7)', 1.4);
+  else if (k === 'gum') { CI(c, x, y - 2, 3.4, 'rgba(90,120,110,.6)'); LN(c, [[x, y, x, y + 4]], 'rgba(200,190,170,.8)', 1); }
+  else if (k === 'reddot') CI(c, x, y, 1.6, 'rgba(160,70,30,.6)');
+  else euGlyph(c, k, x, y);
+}
+function makeContMap(o) {   // o: { cv, panel, ids, seed, proj, main, isles, style, other, deco, w, h }
+  const M = { sel: o.ids[0], base: null, t: 0, PX: Object.fromEntries(Object.entries(o.seed).map(([k, [lo, la]]) => [k, o.proj(lo, la)])) };
+  M.MAIN = new Path2D(); for (const ring of o.main) ringPath(M.MAIN, ring, o.proj);
+  M.ISLE = {}; for (const [k, rings] of Object.entries(o.isles)) { const P = new Path2D(); for (const ring of rings) ringPath(P, ring, o.proj); M.ISLE[k] = P; }
+  M.CELL = {}; const vor = o.ids.filter(k => !o.isles[k]);
+  for (const k of vor) { let P = [[-60, -60], [540, -60], [540, 480], [-60, 480]]; const [ax, ay] = M.PX[k]; for (const j of vor) if (j !== k) { const [bx, by] = M.PX[j]; P = clipHP(P, bx - ax, by - ay, (bx * bx + by * by - ax * ax - ay * ay) / 2); } const Q = new Path2D(); P.forEach(([x, y], i) => i ? Q.lineTo(x, y) : Q.moveTo(x, y)); Q.closePath(); M.CELL[k] = Q; }
+  const hidden = k => REGION_BY_ID[k].secret && !save.regions.includes(k) && !o.ids.every(j => j === k || save.regions.includes(j));
+  const clipTo = (c, k) => { if (o.isles[k]) c.clip(M.ISLE[k]); else { c.clip(M.MAIN); c.clip(M.CELL[k]); } };
+  M.drawBase = () => {
+    const cv = document.createElement('canvas'); cv.width = 960; cv.height = 840; const c = cv.getContext('2d'); c.scale(2, 2);
+    parchment(c, 480, 420); seaHatch(c, 480, 420);
+    c.strokeStyle = 'rgba(110,80,40,.2)'; c.lineWidth = 1; c.setLineDash([3, 4]); for (let y = 50; y < 420; y += 70) { c.beginPath(); c.moveTo(10, y); c.lineTo(470, y); c.stroke(); } for (let x = 60; x < 470; x += 80) { c.beginPath(); c.moveTo(x, 10); c.lineTo(x, 410); c.stroke(); } c.setLineDash([]);
+    const other = new Path2D(); for (const ring of o.other) ringPath(other, ring, o.proj); coast(c, other, '#e4d6ac');
+    c.save(); c.lineJoin = 'round'; c.strokeStyle = 'rgba(70,95,110,.16)'; for (const lw of [16, 8]) { c.lineWidth = lw; c.stroke(M.MAIN); for (const k in M.ISLE) if (!hidden(k)) c.stroke(M.ISLE[k]); } c.restore();
+    for (const id of o.ids) {
+      const [fill, gl] = o.style[id]; c.save(); clipTo(c, id);
+      if (hidden(id)) { c.fillStyle = '#d8d4c8'; c.fillRect(0, 0, 480, 420); c.restore(); continue; }
+      c.fillStyle = fill; c.fillRect(0, 0, 480, 420);
+      for (let y = 14, r = 0; y < 420; y += 16, r++) for (let x = 10 + (r % 2) * 9; x < 480; x += 18) if (Math.hypot(x - M.PX[id][0], y - M.PX[id][1]) > 14) glyph10(c, gl, x, y);
+      if (!save.regions.includes(id)) { c.fillStyle = 'rgba(60,45,25,.3)'; c.fillRect(0, 0, 480, 420); const s = []; for (let k = -420; k < 480; k += 9) s.push([k, 0, k + 420, 420]); LN(c, s, 'rgba(40,30,15,.22)', 1.6); }
+      c.restore();
+    }
+    c.save(); c.clip(M.MAIN); c.strokeStyle = '#5a4020'; c.lineWidth = 1.3; c.setLineDash([4, 2]); for (const id of vor) c.stroke(M.CELL[id]); c.restore(); c.setLineDash([]);
+    c.strokeStyle = '#3a2a18'; c.lineWidth = 1.4; c.stroke(M.MAIN); for (const k in M.ISLE) { if (hidden(k)) continue; c.stroke(M.ISLE[k]); }
+    for (const k in M.ISLE) if (hidden(k)) { const [x, y] = M.PX[k]; c.save(); c.globalAlpha = .85; for (let i = 0; i < 7; i++) puff(c, x - 40 + i * 13, y + Math.sin(i * 2) * 8, 10, '#f2ece0'); c.restore(); }
+    o.deco(c);
+    c.strokeStyle = '#3a2a18'; c.lineWidth = 3; c.strokeRect(6, 6, 468, 408); c.lineWidth = 1; c.strokeRect(11, 11, 458, 398);
+    return cv;
+  };
+  M.animate = dt => {
+    M.t += dt; const c = $(o.cv).getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); if (!M.base) M.base = M.drawBase(); c.drawImage(M.base, 0, 0, 480, 420);
+    if (!hidden(M.sel)) { c.save(); clipTo(c, M.sel); c.lineJoin = 'round'; c.strokeStyle = '#8e2a1e'; c.lineWidth = 4 + Math.sin(M.t * 4); c.stroke(o.isles[M.sel] ? M.ISLE[M.sel] : M.CELL[M.sel]); c.restore(); }
+    o.ids.forEach((id, i) => {
+      const [X, Y] = M.PX[id], owned = save.regions.includes(id), sel = id === M.sel;
+      CI(c, X, Y, sel ? 12 : 10, sel ? '#8e2a1e' : '#3a2a18'); CI(c, X, Y, sel ? 9.5 : 8, owned ? '#f4ead0' : '#cdb98a');
+      if (hidden(id)) { c.fillStyle = '#3a2a18'; c.font = `bold 12px ${ELITE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', X, Y + 1); }
+      else if (owned) { c.fillStyle = sel ? '#8e2a1e' : '#3a2a18'; c.font = `bold ${i < 9 ? 12 : 10}px ${ELITE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(i + 1), X, Y + 1); }
+      else { R(c, X - 3.6, Y - 1, 7.2, 6, 1.2, '#3a2a18'); c.strokeStyle = '#3a2a18'; c.lineWidth = 1.4; c.beginPath(); c.arc(X, Y - 1.4, 2.5, Math.PI, 0); c.stroke(); }
+    });
+    const [bx, by] = M.PX[M.sel], a = M.t * 2, px = bx + Math.cos(a) * 26, py = by + Math.sin(a) * 17;
+    tinyPlane(c, px, py, Math.atan2(Math.cos(a) * 17, -Math.sin(a) * 26), .32, M.t * 40);
+  };
+  M.panel = () => buildRegionPanel(o.panel, o.ids, M.sel, () => { M.base = null; });
+  M.open = (sel, scr) => { M.sel = o.ids.includes(sel) ? sel : o.ids.includes(save.region) ? save.region : o.ids[0]; M.base = null; M.panel(); refreshMoney(); show(scr); M.animate(0); };
+  $(o.cv).addEventListener('click', e => {
+    const [x, y] = mapPoint($(o.cv), e, 480, 420);
+    const id = o.ids.find(k => Math.hypot(M.PX[k][0] - x, M.PX[k][1] - y) < 12) || o.ids.find(k => o.isles[k] && hitCtx.isPointInPath(M.ISLE[k], x, y))
+      || (hitCtx.isPointInPath(M.MAIN, x, y) && vor.reduce((b, k) => Math.hypot(M.PX[k][0] - x, M.PX[k][1] - y) < Math.hypot(M.PX[b][0] - x, M.PX[b][1] - y) ? k : b));
+    if (id && id !== M.sel) { M.sel = id; M.panel(); fitButtons($(o.panel)); }
+  });
+  return M;
+}
+const AS_STYLE = { ottoman: ['#e2c89a', 'column'], as_arabia: ['#ecc888', 'dune'], as_persia: ['#d8c8a0', 'rose'], as_turkestan: ['#c8dcd8', 'dome'], as_steppe: ['#e4d498', 'grass'], as_hindustan: ['#e8c890', 'sun'],
+  as_spice: ['#a8c890', 'palm'], as_lotus: ['#e8c8cc', 'lotus'], as_spires: ['#e8d488', 'spire'], as_coast: ['#b8d0b8', 'karst'], as_isles: ['#b4d49a', 'fire'], as_jade: ['#c4d4b8', 'castle'],
+  as_mornings: ['#d4c4d8', 'pine'], japan: ['#f0d0d4', 'rose'], as_mongolia: ['#c8dca0', 'grass'], as_snows: ['#dce0e8', 'peaks'], as_siberia: ['#b0c8b4', 'pine'], as_kamchatka: ['#e4eaee', 'snow'] };
+const asProj = (lon, lat) => [10 + (lon - 25) * 2.93, 22 + (78 - lat) * 3.9];
+const ASMAP = makeContMap({ cv: 'asCv', panel: 'asPanel', ids: ASIA, proj: asProj, style: AS_STYLE,
+  seed: { ottoman: [33, 39], as_arabia: [45, 23], as_persia: [54, 32], as_turkestan: [64, 40], as_steppe: [70, 48.5], as_hindustan: [79, 25], as_spice: [77.5, 15], as_lotus: [80.7, 7.7], as_spires: [100, 14.5],
+    as_coast: [107.5, 19.5], as_isles: [114, .5], as_jade: [112, 30], as_mornings: [127.4, 38.5], japan: [138, 36.4], as_mongolia: [103, 47], as_snows: [88, 31], as_siberia: [104, 60], as_kamchatka: [152, 64] },
+  main: [GEO.as[0], GEO.as[3]], isles: { japan: [GEO.as[1], GEO.as[2]], as_lotus: [GEO.as[6]], as_isles: [GEO.as[4], GEO.as[5], GEO.as[7], GEO.as[8], GEO.as[9]] },
+  other: [EU_MAIN, AF_RING, CASPIAN, ...GEO.oc],
+  deco: c => { const casp = new Path2D(); ringPath(casp, CASPIAN, asProj); c.fillStyle = '#e6d8b0'; c.fill(casp); c.strokeStyle = '#3a2a18'; c.lineWidth = 1; c.stroke(casp); mapLabel(c, T('europe'), 40, 60, 13, '#7a6040'); mapLabel(c, T('oceania'), 400, 395, 13, '#7a6040'); compass(c, 440, 300, 22); ship(c, 150, 360); serpent(c, 330, 300); } });
+const OC_STYLE = { oc_west: ['#e8b88a', 'reddot'], oc_east: ['#b8c8d8', 'gum'], oc_north: ['#c8d0a0', 'croc'], oc_nz: ['#b8d4b0', 'fern'], oc_pacific: ['#c8e8e0', 'palm'] };
+const ocProj = (lon, lat) => [8 + (lon - 110) * 6.3, 14 + (4 - lat) * 7];
+const OCMAP = makeContMap({ cv: 'ocCv', panel: 'ocPanel', ids: OCEANIA, proj: ocProj, style: OC_STYLE,
+  seed: { oc_west: [121, -25], oc_east: [146.5, -29], oc_north: [134, -16], oc_nz: [172.5, -41.5], oc_pacific: [174, -16] },
+  main: [GEO.oc[0], GEO.oc[1], GEO.oc[2]], isles: { oc_nz: [GEO.oc[3], GEO.oc[4]], oc_pacific: PACIFIC_ISLES },
+  other: [GEO.as[7], GEO.as[8], GEO.as[9], GEO.as[5]],
+  deco: c => { mapLabel(c, T('asia'), 60, 40, 13, '#7a6040'); compass(c, 420, 70, 24); ship(c, 90, 330); serpent(c, 330, 250); ship(c, 440, 200); } });
+function openAsia(sel) { ASMAP.open(sel, 'asia'); }
+function openOceania(sel) { OCMAP.open(sel, 'oceania'); }
 
 // ---- Hangar: every plane you own, parked in its own bay. Store cards use the same hangar in each nation's colours.
 function hangarScene(c, w, h, ck, bay) {
@@ -4975,9 +5827,9 @@ function animateTut(dt) {
 
 $('btnStart').onclick = openWorld; $('btnHangar').onclick = openHangar; $('btnStore').onclick = () => openStore('planes'); $('btnTut').onclick = openTutorial; $('btnSettings').onclick = openSettings;
 $('tabPlanes').onclick = () => openStore('planes'); $('tabBooms').onclick = () => openStore('booms'); $('tabTrails').onclick = () => openStore('trails');
-$('btnBack').onclick = toMenu; $('btnLevelBack').onclick = toMenu; $('btnSetBack').onclick = toMenu; $('btnRetry').onclick = startGame; $('btnRegions').onclick = () => { toMenu(); EUROPE.includes(save.region) ? openEurope() : openAfrica(); };
-$('btnWorldBack').onclick = toMenu; $('btnAfBack').onclick = openWorld; $('btnEuBack').onclick = openWorld; $('btnHangarBack').onclick = toMenu;
-$('contAf').onclick = openAfrica; $('contEu').onclick = () => openEurope(); $('contAs').onclick = () => comingSoon('as'); $('btnMenu').onclick = toMenu;
+$('btnBack').onclick = toMenu; $('btnLevelBack').onclick = toMenu; $('btnSetBack').onclick = toMenu; $('btnRetry').onclick = startGame; $('btnRegions').onclick = () => { toMenu(); const r = save.region; EUROPE.includes(r) ? openEurope() : ASIA.includes(r) ? openAsia() : OCEANIA.includes(r) ? openOceania() : openAfrica(); };
+$('btnWorldBack').onclick = toMenu; $('btnAfBack').onclick = openWorld; $('btnEuBack').onclick = openWorld; $('btnAsBack').onclick = openWorld; $('btnOcBack').onclick = openWorld; $('btnHangarBack').onclick = toMenu;
+$('contAf').onclick = openAfrica; $('contEu').onclick = () => openEurope(); $('contAs').onclick = () => openAsia(); $('contOc').onclick = () => openOceania(); $('btnMenu').onclick = toMenu;
 $('btnSound').onclick = () => { toggleSound(); $('btnSound').blur(); };
 
 // ---- Debug menu (v1.4): Settings → Debug menu. Developer switches for testing; nothing is saved.
@@ -5017,7 +5869,7 @@ function doQuit() {
 }
 let lastBack = 0;
 function goBack() { const now = performance.now(); if (now - lastBack < 350) return; lastBack = now;   // one press may arrive by two routes
-  if (document.getElementById('splash')) return; if (quitOpen) return closeQuit(); if (screenId === 'debug') return openSettings(); if (['store', 'levels', 'settings', 'world', 'hangarScr'].includes(screenId)) return toMenu(); if (screenId === 'africa' || screenId === 'europe') return openWorld(); if (screenId === 'tutorial') return closeTutorial(); openQuit(); }
+  if (document.getElementById('splash')) return; if (quitOpen) return closeQuit(); if (screenId === 'debug') return openSettings(); if (['store', 'levels', 'settings', 'world', 'hangarScr'].includes(screenId)) return toMenu(); if (['africa', 'europe', 'asia', 'oceania'].includes(screenId)) return openWorld(); if (screenId === 'tutorial') return closeTutorial(); openQuit(); }
 window.soaringBack = goBack;
 $('quitYes').onclick = doQuit; $('quitNo').onclick = closeQuit;
 // Browsers skip history entries that were added without a tap, so the trap entry is (re)armed on the next
@@ -5079,7 +5931,7 @@ function frame(now) {
   const raw = (now - last) / 1000, dt = clamp(raw, 0, 1 / 30); last = now;
   DBG.frames++; DBG.acc += raw; if (DBG.acc >= .5) { DBG.fpsNow = Math.round(DBG.frames / DBG.acc); DBG.frames = 0; DBG.acc = 0; }
   if (DBG.quality === null && G.state === 'playing' && QUALITY < 2 && raw < .5) { slowT += raw; slowN++; if (slowN >= 120) { if (slowT / slowN > 1 / 42) { QUALITY++; resize(); } slowT = 0; slowN = 0; } } if (SHOT === 'play') shotPilot(); if (!(quitOpen && G.state === 'playing')) update(dt); draw();
-  if (screenId === 'store' && storeTab === 'booms') animateBooms(dt); if (screenId === 'store' && storeTab === 'trails') animateTrails(dt); if (screenId === 'tutorial') animateTut(dt); if (screenId === 'world') animateWorld(dt); if (screenId === 'africa') animateAfrica(dt); if (screenId === 'europe') animateEurope(dt);
+  if (screenId === 'store' && storeTab === 'booms') animateBooms(dt); if (screenId === 'store' && storeTab === 'trails') animateTrails(dt); if (screenId === 'tutorial') animateTut(dt); if (screenId === 'world') animateWorld(dt); if (screenId === 'africa') animateAfrica(dt); if (screenId === 'europe') animateEurope(dt); if (screenId === 'asia') ASMAP.animate(dt); if (screenId === 'oceania') OCMAP.animate(dt);
   requestAnimationFrame(frame);
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { paintCoins(); const el = screenId && $(screenId); if (el) fitButtons(el); });
