@@ -47,6 +47,7 @@ public final class SoaringWebView {
                 web.addJavascriptInterface(new Bridge(activity), "SoaringNative");
                 web.setFocusable(true);
                 web.setFocusableInTouchMode(true);
+                web.setDefaultFocusHighlightEnabled(false);   // no blue focus box when a map is tapped
                 activity.addContentView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
                 // Back presses are caught by SoaringActivity and passed to back() below.
                 web.loadUrl(url);

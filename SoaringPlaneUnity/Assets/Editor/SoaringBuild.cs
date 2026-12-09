@@ -10,7 +10,7 @@ namespace GC26.SoaringPlane.Editor
     public static class SoaringBuild
     {
         const string Scene = "Assets/Scenes/SoaringPlane_Main.unity";
-        const string Version = "1.10.0";
+        const string Version = "1.10.1";
 
         [MenuItem("Soaring Plane/Build Android APK")]
         public static void Android() => Run(BuildTarget.Android, "../Builds/Android/SoaringPlane-" + Version + ".apk");
@@ -40,7 +40,7 @@ namespace GC26.SoaringPlane.Editor
             if (icon != null) PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
             else Debug.LogWarning("Soaring Plane: icon not found at " + IconPath);
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "com.gc26.soaringplane");
-            PlayerSettings.Android.bundleVersionCode = 13;
+            PlayerSettings.Android.bundleVersionCode = 14;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.Android.forceInternetPermission = true;      // web fonts; the game also works offline
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;

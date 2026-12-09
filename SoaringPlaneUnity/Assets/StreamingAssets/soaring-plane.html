@@ -16,6 +16,9 @@
   }
   html, body { margin: 0; height: 100%; background: #1c1f22; overflow: hidden; }
   body { font-family: var(--fb); color: var(--ink); -webkit-user-select: none; user-select: none; }
+  /* v1.10.1: no blue tap or focus highlight on maps, cards and buttons (Android WebView, touch screens) */
+  * { -webkit-tap-highlight-color: transparent; }
+  button:focus, canvas:focus, [tabindex]:focus { outline: none; }
   #wrap { position: absolute; left: 0; top: 0; width: 480px; height: 960px; transform-origin: 0 0; overflow: hidden; box-shadow: 0 0 40px rgba(0,0,0,.6); }
   canvas#game { position: absolute; inset: 0; width: 480px; height: 960px; display: block; touch-action: none; }
   .screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; }
@@ -398,7 +401,7 @@
 //  obstacle; a coin pays 1-2 marks depending on the region (v1.9), times the
 //  run multiplier (+1 every 12 gates, up to x4).
 // =====================================================================
-const VERSION = '1.10.0';
+const VERSION = '1.10.1';
 const W = 480, H = 960;              // 1 : 2, a phone held upright
 const GROUND = H - 34;
 // v1.6: hold to climb. While the throttle is held the engine pulls up with LIFT, otherwise gravity wins;
